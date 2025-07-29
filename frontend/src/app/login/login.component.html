@@ -1,0 +1,22 @@
+<table>
+  <tr>
+    <td>Username:</td>
+    <td>
+      <input type="text" name="username" [(ngModel)]="username" placeholder="Enter username...">
+    </td>
+  </tr>
+  <tr>
+    <td>Password:</td>
+    <td>
+      <input type="password" name="password" [(ngModel)]="password" placeholder="Enter password...">
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <button (click)="login()">Login</button>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">{{message}}</td>
+  </tr>
+</table>
