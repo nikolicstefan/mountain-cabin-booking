@@ -1,14 +1,20 @@
 [
     {
-        "username": "user",
-        "password": "user123",
-        "firstname": "User",
-        "type": "user"
-    },
-    {
         "username": "admin",
         "password": "admin123",
         "firstname": "Admin",
         "type": "admin"
+    },
+    {
+        "username": "host",
+        "password": "host123",
+        "firstname": "Host",
+        "type": "host"
+    },
+    {
+        "username": "guest",
+        "password": "guest123",
+        "firstname": "Guest",
+        "type": "guest"
     }
 ]
