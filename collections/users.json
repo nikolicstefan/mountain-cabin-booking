@@ -1,20 +1,41 @@
 [
     {
+        "type": "admin",
         "username": "admin",
         "password": "admin123",
-        "firstname": "Admin",
-        "type": "admin"
+        "firstName": "Admin",
+        "lastName": "Admin",
+        "sex": "male",
+        "address": "Address 1",
+        "phone": "123456",
+        "email": "admin@gmail.com",
+        "image": "",
+        "creditCard": "123456"
     },
     {
+        "type": "host",
         "username": "host",
         "password": "host123",
-        "firstname": "Host",
-        "type": "host"
+        "firstName": "Host",
+        "lastName": "Host",
+        "sex": "male",
+        "address": "Address 2",
+        "phone": "234567",
+        "email": "host@gmail.com",
+        "image": "",
+        "creditCard": "234567"
     },
     {
+        "type": "guest",
         "username": "guest",
         "password": "guest123",
-        "firstname": "Guest",
-        "type": "guest"
+        "firstName": "Guest",
+        "lastName": "Guest",
+        "sex": "female",
+        "address": "Address 3",
+        "phone": "345678",
+        "email": "guest@gmail.com",
+        "image": "",
+        "creditCard": "345678"
     }
 ]

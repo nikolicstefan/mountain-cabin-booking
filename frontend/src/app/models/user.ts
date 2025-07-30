@@ -1,6 +1,13 @@
 export class User {
-  username: string = ""
-  password: string = ""
-  firstname: string = ""
-  type: string = ""
+    type: string = ""
+    username: string = ""
+    password: string = ""
+    firstName: string = ""
+    lastName: string = ""
+    sex: string = ""
+    address: string = ""
+    phone: string = ""
+    email: string = ""
+    image: string = ""
+    creditCard: string = ""
 }
