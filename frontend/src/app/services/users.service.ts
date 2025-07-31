@@ -12,11 +12,8 @@ export class UsersService {
   uri = "http://localhost:4000/users"
 
   login(username: string, password: string) {
-    const data = {
-      username: username,
-      password: password
-    }
-    return this.http.post<User>(`${this.uri}/login`, data)
+    const body = { username, password }
+    return this.http.post<User>(`${this.uri}/login`, body)
   }
 
 }

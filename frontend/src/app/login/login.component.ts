@@ -26,7 +26,7 @@ export class LoginComponent implements OnInit {
 
   private checkUrl() {
     this.url = this.router.url
-    if (this.url == "/login/admin") {
+    if (this.url === "/login/admin") {
       this.isAdmin = true
     } else {
       this.isAdmin = false
@@ -36,11 +36,11 @@ export class LoginComponent implements OnInit {
   login() {
     this.usersService.login(this.username, this.password).subscribe((resp) => {
         if (resp) {
-          if (resp.type == "admin" && this.isAdmin == true) {
+          if (resp.type === "admin" && this.isAdmin === true) {
             this.router.navigate(["admin"])
-          } else if (resp.type == "host" && this.isAdmin == false) {
+          } else if (resp.type === "host" && this.isAdmin === false) {
             this.router.navigate(["host"])
-          } else if (resp.type == "guest" && this.isAdmin == false) {
+          } else if (resp.type === "guest" && this.isAdmin === false) {
             this.router.navigate(["guest"])
           } else {
             this.message = "Wrong form submitted"

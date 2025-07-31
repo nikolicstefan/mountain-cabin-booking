@@ -2,17 +2,17 @@ import express from 'express'
 import UserModel from '../models/user'
 
 export class UserController {
-    login = (req: express.Request, res: express.Response) => {
-        let username = req.body.username
-        let password = req.body.password
 
-        UserModel.findOne({
-            "username": username,
-            "password": password
-        }).then(user => {
+    login = async (req: express.Request, res: express.Response) => {
+        const { username, password } = req.body
+        
+        try {
+            const user = await UserModel.findOne({ username, password })
             res.json(user)
-        }).catch(err => {
+        } catch (err) {
             console.log(err)
-        })
+            res.json(null)
+        }
     }
+
 }
