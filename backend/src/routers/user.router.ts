@@ -3,6 +3,10 @@ import { UserController } from '../controllers/user.controller'
 
 const userRouter = express.Router()
 
+userRouter.route("/register").post(
+    ...new UserController().register
+)
+
 userRouter.route("/login").post(
     (req, res) => new UserController().login(req, res)
 )

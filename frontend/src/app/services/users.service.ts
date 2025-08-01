@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Response } from '../models/response';
 import { User } from '../models/user';
 
 @Injectable({
@@ -9,11 +10,16 @@ export class UsersService {
 
   constructor(private http: HttpClient) { }
 
-  uri = "http://localhost:4000/users"
+  url = "http://localhost:4000/users"
 
-  login(username: string, password: string) {
-    const body = { username, password }
-    return this.http.post<User>(`${this.uri}/login`, body)
+  register(user: User, passwordConfirmation: string) {
+    const body = { user, passwordConfirmation }
+    return this.http.post<Response<string[]>>(`${this.url}/register`, body)
+  }
+
+  login(username: string, password: string, isAdmin: boolean) {
+    const body = { username, password, isAdmin }
+    return this.http.post<Response<User>>(`${this.url}/login`, body)
   }
 
 }

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { UsersService } from '../services/users.service';
 import { Router } from '@angular/router';
+import { UsersService } from '../services/users.service';
 
 @Component({
   selector: 'app-login',
@@ -18,15 +18,12 @@ export class LoginComponent implements OnInit {
     this.checkUrl()
   }
 
-  url: string = ""
   isAdmin: boolean = false
   username: string = ""
   password: string = ""
-  message: string = ""
 
   private checkUrl() {
-    this.url = this.router.url
-    if (this.url === "/login/admin") {
+    if (this.router.url === "/login/admin") {
       this.isAdmin = true
     } else {
       this.isAdmin = false
@@ -34,22 +31,22 @@ export class LoginComponent implements OnInit {
   }
 
   login() {
-    this.usersService.login(this.username, this.password).subscribe((resp) => {
-        if (resp) {
-          if (resp.type === "admin" && this.isAdmin === true) {
-            this.router.navigate(["admin"])
-          } else if (resp.type === "host" && this.isAdmin === false) {
-            this.router.navigate(["host"])
-          } else if (resp.type === "guest" && this.isAdmin === false) {
-            this.router.navigate(["guest"])
-          } else {
-            this.message = "Wrong form submitted"
-          }
+    this.usersService.login(this.username, this.password, this.isAdmin).subscribe((resp) => {
+      const user = resp.data
+      if (resp.success && user) {
+        if (user.type === "admin" && this.isAdmin === true) {
+          this.router.navigate(["admin"])
+        } else if (user.type === "host" && this.isAdmin === false) {
+          this.router.navigate(["host"])
+        } else if (user.type === "guest" && this.isAdmin === false) {
+          this.router.navigate(["guest"])
         } else {
-          this.message = "Invalid input"
+          alert(resp.message)
         }
+      } else {
+        alert(resp.message)
       }
-    )
+    })
   }
 
 }

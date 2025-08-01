@@ -1,1 +1,89 @@
-<p>register works!</p>
+<table>
+  <tr>
+    <td>Type:</td>
+    <td>
+      <label>
+        <input type="radio" name="type" value="host" [(ngModel)]="user.type" required> Host
+      </label>
+      <label>
+        <input type="radio" name="type" value="guest" [(ngModel)]="user.type"> Guest
+      </label>
+    </td>
+  </tr>
+  <tr>
+    <td>Username:</td>
+    <td>
+      <input type="text" name="username" [(ngModel)]="user.username" placeholder="Enter username...">
+    </td>
+  </tr>
+  <tr>
+    <td>Password:</td>
+    <td>
+      <input type="password" name="password" [(ngModel)]="user.password" placeholder="Enter password...">
+    </td>
+  </tr>
+  <tr>
+    <td>Password confirmation:</td>
+    <td>
+      <input type="password" name="passwordConfirmation" [(ngModel)]="passwordConfirmation" placeholder="Confirm password..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>First name:</td>
+    <td>
+      <input type="text" name="firstName" [(ngModel)]="user.firstName" placeholder="Enter first name..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>Last name:</td>
+    <td>
+      <input type="text" name="lastName" [(ngModel)]="user.lastName" placeholder="Enter last name..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>Sex:</td>
+    <td>
+      <label>
+        <input type="radio" name="sex" value="m" [(ngModel)]="user.sex" required> Male
+      </label>
+      <label>
+        <input type="radio" name="sex" value="f" [(ngModel)]="user.sex"> Female
+      </label>
+    </td>
+  </tr>
+  <tr>
+    <td>Address:</td>
+    <td>
+      <input type="text" name="address" [(ngModel)]="user.address" placeholder="Enter address..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>Phone:</td>
+    <td>
+      <input type="tel" name="phone" [(ngModel)]="user.phone" placeholder="Enter phone number..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>Email:</td>
+    <td>
+      <input type="email" name="email" [(ngModel)]="user.email" placeholder="Enter email address..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>Image:</td>
+    <td>
+      <input type="file" (change)="uploadImage()" placeholder="Insert image...">
+    </td>
+  </tr>
+  <tr>
+    <td>Credit card number:</td>
+    <td>
+      <input type="number" name="creditCard" [(ngModel)]="user.creditCard" placeholder="Enter credit card number..." required>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <button (click)="register()">Register</button>
+    </td>
+  </tr>
+</table>
