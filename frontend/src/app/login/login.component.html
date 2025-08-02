@@ -1,19 +1,13 @@
-<table>
-  <tr>
-    <td>Username:</td>
-    <td>
-      <input type="text" name="username" [(ngModel)]="username" placeholder="Enter username...">
-    </td>
-  </tr>
-  <tr>
-    <td>Password:</td>
-    <td>
-      <input type="password" name="password" [(ngModel)]="password" placeholder="Enter password...">
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <button (click)="login()">Login</button>
-    </td>
-  </tr>
-</table>
+<form [formGroup]="loginForm" (ngSubmit)="login()">
+  <div>
+    <label for="username">Username:</label>
+    <input type="text" id="username" formControlName="username" [ngClass]="{'invalid': isInvalid('username')}" required />
+  </div>
+
+  <div>
+    <label for="password">Password:</label>
+    <input type="password" id="password" formControlName="password" [ngClass]="{'invalid': isInvalid('password')}" required />
+  </div>
+
+  <button type="submit">Login</button>
+</form>

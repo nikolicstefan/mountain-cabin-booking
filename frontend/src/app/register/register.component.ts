@@ -1,44 +1,159 @@
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { User } from '../models/user';
 import { UsersService } from '../services/users.service';
+import parsePhoneNumberFromString from 'libphonenumber-js';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule],
+  imports: [ ReactiveFormsModule, CommonModule ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
 
-  constructor(private usersService: UsersService, private router: Router) { }
+  registerForm!: FormGroup
 
-  user: User = new User()
-  passwordConfirmation: string = ""
+  constructor(
+    private formBuilder: FormBuilder,
+    private usersService: UsersService,
+    private router: Router
+  ) { }
+
+  ngOnInit(): void {
+    this.registerForm = this.formBuilder.group({
+      type: ["guest", Validators.required],
+      username: ["", [
+        Validators.required,
+        Validators.pattern(/^[A-Za-z0-9]*$/)
+      ]],
+      password: ["", [
+        Validators.required,
+        // password === passwordConfirmation?
+        Validators.minLength(6),
+        Validators.maxLength(10),
+        Validators.pattern(/^(?=[A-Za-z])/),
+        Validators.pattern(/(?=.*[A-Z])/),
+        Validators.pattern(/(?=.*[a-z].*[a-z].*[a-z])/),
+        Validators.pattern(/(?=.*\d)/),
+        Validators.pattern(/(?=.*[!-\/:-@\[-`{-~])/)
+      ]],
+      passwordConfirmation: ["", Validators.required],
+      firstName: ["", Validators.required],
+      lastName: ["", Validators.required],
+      sex: ["m", Validators.required],
+      address: ["", Validators.required],
+      phone: ["", [
+        Validators.required,
+        this.validatorPhoneNumberRS
+      ]],
+      email: ["", [
+        Validators.required,
+        Validators.email
+      ]],
+      image: [null],
+      creditCard: ["", [
+        Validators.required,
+        Validators.pattern(
+          "^(300|301|302|303)\\d{12}$|" +
+          "^(36|38)\\d{13}$|" +
+          "^(51|52|53|54|55)\\d{14}$|" +
+          "^(4539|4556|4916|4532|4929|4485|4716)\\d{12}$"
+        )
+      ]]
+    }, {
+      validators: [this.validatorPasswordsMatch]
+    })
+  }
+
+   private validatorPhoneNumberRS(phoneControl: AbstractControl): null | ValidationErrors {
+    const error = {
+      phoneNumberRS: true
+    }
+
+    const phone = phoneControl.value
+    if (!phone) return null
+
+    const phoneParsed = parsePhoneNumberFromString(phone, "RS")
+    if (phoneParsed && phoneParsed.isValid()) {
+      return null
+    } else {
+      return error
+    }
+  }
+
+  private validatorPasswordsMatch(registerFormControl: AbstractControl): null | ValidationErrors {
+    const error = {
+      passwordsMatch: true
+    }
+
+    const passwordControl = registerFormControl.get("password")
+    const passwordConfirmationControl = registerFormControl.get("passwordConfirmation")
+    if (!passwordControl || !passwordConfirmationControl) return null
+
+    const password = passwordControl.value
+    const passwordConfirmation = passwordConfirmationControl.value
+    if (!password || !passwordConfirmation) return null
+
+    if (password !== passwordConfirmation) {
+      passwordConfirmationControl.setErrors(error)
+      return error
+    } else {
+      if (passwordConfirmationControl.hasError("passwordsMatch")) {
+        const errors = passwordConfirmationControl.errors
+        if (errors) {
+          delete errors["passwordsMatch"]
+          if (Object.keys(errors).length === 0) {
+            passwordConfirmationControl.setErrors(null)
+          } else {
+            passwordConfirmationControl.setErrors(errors)
+          }
+        }
+      }
+      return null
+    }
+  }
+
+  isInvalid(controlName: string): boolean {
+    const control = this.registerForm.get(controlName)
+    return control? control.touched && control.invalid : false
+  }
 
   uploadImage() {
-    this.user.image = ""
+    // this.user.image = ""
+  }
+
+  clearPasswords() {
+    this.registerForm.patchValue({
+      password: "",
+      passwordConfirmation: ""
+    })
   }
 
   register() {
-    if (this.passwordConfirmation === this.user.password) {
-      this.usersService.register(this.user, this.passwordConfirmation).subscribe((resp) => {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched()
+      this.clearPasswords()
+      return
+    } else {
+      const user = new User(this.registerForm.value)
+      const passwordConfirmation = this.registerForm.get("passwordConfirmation")!.value
+      this.usersService.register(user, passwordConfirmation).subscribe((resp) => {
         if (resp.success) {
           alert(resp.message)
           this.router.navigate(["login"])
+          return
         } else if (resp.data) {
           let errors = [resp.message, ...resp.data].join('\n')
           alert(errors)
-          this.user.password = ""
-          this.passwordConfirmation = ""
+        } else {
+          alert(resp.message)
         }
+        this.clearPasswords()
       })
-    } else {
-      alert("Password and password confirmation do not match.")
-      this.user.password = ""
-      this.passwordConfirmation = ""
     }
   }
 

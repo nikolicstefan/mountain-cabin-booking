@@ -1,26 +1,34 @@
 import { Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { UsersService } from '../services/users.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [ ReactiveFormsModule, CommonModule ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
 export class LoginComponent implements OnInit {
 
-  constructor(private usersService: UsersService, private router: Router) { }
+  isAdmin: boolean = false
+  loginForm!: FormGroup
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private usersService: UsersService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     this.checkUrl()
+    this.loginForm = this.formBuilder.group({
+      username: ['', Validators.required],
+      password: ['', Validators.required]
+    })
   }
-
-  isAdmin: boolean = false
-  username: string = ""
-  password: string = ""
 
   private checkUrl() {
     if (this.router.url === "/login/admin") {
@@ -30,23 +38,40 @@ export class LoginComponent implements OnInit {
     }
   }
 
+  isInvalid(controlName: string): boolean {
+    const control = this.loginForm.get(controlName)
+    return control? control.touched && control.invalid : false
+  }
+
+  clearPassword() {
+    this.loginForm.get("password")!.setValue("")
+  }
+
   login() {
-    this.usersService.login(this.username, this.password, this.isAdmin).subscribe((resp) => {
-      const user = resp.data
-      if (resp.success && user) {
-        if (user.type === "admin" && this.isAdmin === true) {
-          this.router.navigate(["admin"])
-        } else if (user.type === "host" && this.isAdmin === false) {
-          this.router.navigate(["host"])
-        } else if (user.type === "guest" && this.isAdmin === false) {
-          this.router.navigate(["guest"])
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched()
+      this.clearPassword()
+      return
+    } else {
+      const { username, password } = this.loginForm.value
+      this.usersService.login(username, password, this.isAdmin).subscribe((resp) => {
+        const user = resp.data
+        if (resp.success && user) {
+          if (user.type === "admin" && this.isAdmin === true) {
+            this.router.navigate(["admin"])
+          } else if (user.type === "host" && this.isAdmin === false) {
+            this.router.navigate(["host"])
+          } else if (user.type === "guest" && this.isAdmin === false) {
+            this.router.navigate(["guest"])
+          } else {
+            alert(resp.message)
+          }
         } else {
           alert(resp.message)
         }
-      } else {
-        alert(resp.message)
-      }
-    })
+        this.clearPassword()
+      })
+    }
   }
 
 }
