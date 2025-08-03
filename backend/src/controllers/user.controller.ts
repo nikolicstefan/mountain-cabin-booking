@@ -114,9 +114,11 @@ export class UserController {
                     let isMatch = await bcrypt.compare(password, user.password)
 
                     if (isMatch) {
-                        user.password = ""
                         return res.json({
-                            data: user,
+                            data: {
+                                type: user.type,
+                                username: user.username
+                            },
                             message: "Login successful.",
                             success: true
                         })

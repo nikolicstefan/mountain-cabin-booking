@@ -55,13 +55,13 @@ export class LoginComponent implements OnInit {
     } else {
       const { username, password } = this.loginForm.value
       this.usersService.login(username, password, this.isAdmin).subscribe((resp) => {
-        const user = resp.data
-        if (resp.success && user) {
-          if (user.type === "admin" && this.isAdmin === true) {
+        const userData = resp.data
+        if (resp.success && userData) {
+          if (userData.type === "admin" && this.isAdmin === true) {
             this.router.navigate(["admin"])
-          } else if (user.type === "host" && this.isAdmin === false) {
+          } else if (userData.type === "host" && this.isAdmin === false) {
             this.router.navigate(["host"])
-          } else if (user.type === "guest" && this.isAdmin === false) {
+          } else if (userData.type === "guest" && this.isAdmin === false) {
             this.router.navigate(["guest"])
           } else {
             alert(resp.message)

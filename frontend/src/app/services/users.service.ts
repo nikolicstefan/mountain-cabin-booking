@@ -19,7 +19,8 @@ export class UsersService {
 
   login(username: string, password: string, isAdmin: boolean) {
     const body = { username, password, isAdmin }
-    return this.http.post<Response<User>>(`${this.url}/login`, body)
+    type UserDataType = Pick<User, "type" | "username">
+    return this.http.post<Response<UserDataType>>(`${this.url}/login`, body)
   }
 
 }
