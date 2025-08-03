@@ -1,5 +1,6 @@
 import express from 'express'
-import { body, ValidationError, validationResult } from 'express-validator'
+import { body, validationResult } from 'express-validator'
+import bcrypt from 'bcryptjs'
 import UserModel from '../models/user'
 
 export class UserController {
@@ -77,11 +78,10 @@ export class UserController {
                 })
             }
 
-            // await cript password
-            // user.password = ...
+            newUser.password = await bcrypt.hash(newUser.password, 10)
 
             // await image upload?
-            // user.image = ...
+            // newUser.image = ...
 
             await new UserModel(newUser).save()
 
@@ -104,14 +104,26 @@ export class UserController {
         const { username, password, isAdmin } = req.body
 
         try {
-            const user = await UserModel.findOne({ username, password })
+            const user = await UserModel.findOne({ username })
 
             if (user && ((isAdmin && user.type === "admin") || (!isAdmin && user.type !== "admin"))) {
-                return res.json({
-                    data: user,
-                    message: "Login successful.",
-                    success: true
-                })
+                if (user.password) {
+                    let isMatch = await bcrypt.compare(password, user.password)
+
+                    if (isMatch) {
+                        user.password = ""
+                        return res.json({
+                            data: user,
+                            message: "Login successful.",
+                            success: true
+                        })
+                    }
+                } else {
+                    return res.json({
+                        message: "Internal server error.",
+                        success: false
+                    })
+                }
             }
             
             res.json({
