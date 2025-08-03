@@ -6,6 +6,9 @@ import UserModel from '../models/user'
 export class UserController {
 
     validators = [
+        body("user.type").notEmpty().withMessage("Type is required.")
+        .isIn(["admin", "host", "guest"]).withMessage("Type must be admin, host or guest."),
+        
         body("user.username").notEmpty().withMessage("Username is required.")
         .isAlphanumeric().withMessage("Username must contain only letters and numbers."),
 

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ValidationErrors, ValidatorFn, Validators } from '@angular/forms'
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { User } from '../models/user';
@@ -25,14 +26,16 @@ export class RegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.registerForm = this.formBuilder.group({
-      type: ["guest", Validators.required],
+      type: ["guest", [
+        Validators.required,
+        this.validatorAllowedValues(["admin", "host", "guest"])
+      ]],
       username: ["", [
         Validators.required,
         Validators.pattern(/^[A-Za-z0-9]*$/)
       ]],
       password: ["", [
         Validators.required,
-        // password === passwordConfirmation?
         Validators.minLength(6),
         Validators.maxLength(10),
         Validators.pattern(/^(?=[A-Za-z])/),
@@ -44,7 +47,10 @@ export class RegisterComponent implements OnInit {
       passwordConfirmation: ["", Validators.required],
       firstName: ["", Validators.required],
       lastName: ["", Validators.required],
-      sex: ["m", Validators.required],
+      sex: ["m", [
+        Validators.required,
+        this.validatorAllowedValues(["m", "f"])
+      ]],
       address: ["", Validators.required],
       phone: ["", [
         Validators.required,
@@ -69,11 +75,22 @@ export class RegisterComponent implements OnInit {
     })
   }
 
-   private validatorPhoneNumberRS(phoneControl: AbstractControl): null | ValidationErrors {
-    const error = {
-      phoneNumberRS: true
-    }
+  private validatorAllowedValues(allowedValues: string[]): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value
+      if (!value) return null
 
+      if (allowedValues.includes(value)) {
+        return null
+      } else {
+        return {
+          allowedValues: true
+        }
+      }
+    }
+  }
+
+  private validatorPhoneNumberRS(phoneControl: AbstractControl): ValidationErrors | null {
     const phone = phoneControl.value
     if (!phone) return null
 
@@ -81,7 +98,9 @@ export class RegisterComponent implements OnInit {
     if (phoneParsed && phoneParsed.isValid()) {
       return null
     } else {
-      return error
+      return {
+        phoneNumberRS: true
+      }
     }
   }
 
@@ -100,7 +119,9 @@ export class RegisterComponent implements OnInit {
 
     if (password !== passwordConfirmation) {
       passwordConfirmationControl.setErrors(error)
-      return error
+      return {
+        passwordsMatch: true
+      }
     } else {
       if (passwordConfirmationControl.hasError("passwordsMatch")) {
         const errors = passwordConfirmationControl.errors
