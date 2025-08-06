@@ -62,8 +62,7 @@
 
   <div *ngIf="registerForm.get('type')!.value === 'host'">
     <label for="image">Image:</label>
-    <input type="file" id="image" (change)="uploadImage($event)" />
-    <input type="hidden" formControlName="image" />
+    <input type="file" id="image" formControlName="image" (change)="selectImage($event)" />
   </div>
 
   <div>

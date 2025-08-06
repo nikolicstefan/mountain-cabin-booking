@@ -17,6 +17,7 @@ import parsePhoneNumberFromString from 'libphonenumber-js';
 export class RegisterComponent implements OnInit {
 
   registerForm!: FormGroup
+  selectedImage: File | null = null
 
   constructor(
     private formBuilder: FormBuilder,
@@ -60,7 +61,7 @@ export class RegisterComponent implements OnInit {
         Validators.required,
         Validators.email
       ]],
-      image: [""],
+      image: [null],
       creditCard: ["", [
         Validators.required,
         Validators.pattern(
@@ -139,7 +140,7 @@ export class RegisterComponent implements OnInit {
     }
   }
 
-  validatorImageGuestType(registerFormControl: AbstractControl): ValidationErrors | null {
+  private validatorImageGuestType(registerFormControl: AbstractControl): ValidationErrors | null {
     const typeControl = registerFormControl.get("type")
     const imageControl = registerFormControl.get("image")
     if (!typeControl || !imageControl) return null
@@ -173,24 +174,12 @@ export class RegisterComponent implements OnInit {
     event.target.value = ""
   }
 
-  clearImage() {
-    this.registerForm.get("image")!.setValue("")
-  }
-
-  uploadImage(event: any) {
-    const image = this.registerForm.get("image")!.value
-    if (image) {
-      this.usersService.deleteImage(image).subscribe((res) => {
-        if (!res.success) {
-          alert(res.message)
-        }
-      })
-    }
+  selectImage(event: any) {
+    this.selectedImage = null
 
     const file = event.target.files[0]
     if (!file) {
       this.clearEvent(event)
-      this.clearImage()
       return
     }
 
@@ -198,7 +187,6 @@ export class RegisterComponent implements OnInit {
     if (!allowedTypes.includes(file.type)) {
       alert("Only JPG and PNG formats are allowed.")
       this.clearEvent(event)
-      this.clearImage()
       return
     }
 
@@ -209,22 +197,10 @@ export class RegisterComponent implements OnInit {
       if (width < 100 || height < 100 || width > 300 || height > 300) {
         alert("Image dimensions must be between 100 x 100 px and 300 x 300 px.")
         this.clearEvent(event)
-        this.clearImage()
         return
       }
 
-      const formData = new FormData()
-      formData.append("image", file, file.name)
-      this.usersService.uploadImage(formData).subscribe((res) => {
-        if (res.success) {
-          this.registerForm.get("image")!.setValue(res.data)
-        } else {
-          alert(res.message)
-          this.clearEvent(event)
-          this.clearImage()
-          this.clearPasswords()
-        }
-      })
+      this.selectedImage = file
     }
 
     const fileReader = new FileReader()
@@ -241,9 +217,18 @@ export class RegisterComponent implements OnInit {
       this.clearPasswords()
       return
     } else {
-      const user = new User(this.registerForm.value)
-      const passwordConfirmation = this.registerForm.get("passwordConfirmation")!.value
-      this.usersService.register(user, passwordConfirmation).subscribe((res) => {
+      const formData = new FormData()
+      const { passwordConfirmation, ...user } = this.registerForm.value
+      user.image = this.selectedImage? "selected" : ""
+
+      formData.append("user", JSON.stringify(user))
+      formData.append("passwordConfirmation", passwordConfirmation)
+
+      if (this.selectedImage) {
+        formData.append("image", this.selectedImage, this.selectedImage.name)
+      }
+
+      this.usersService.register(formData).subscribe((res) => {
         if (res.success) {
           alert(res.message)
           this.router.navigate(["login"])
