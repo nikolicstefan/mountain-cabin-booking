@@ -1,13 +1,97 @@
 import express from 'express'
 import { body, validationResult } from 'express-validator'
 import bcrypt from 'bcryptjs'
+import multer from 'multer'
+import sharp from 'sharp'
+import path from 'path'
+import { unlink } from 'fs/promises'
 import UserModel from '../models/user'
+
+const uploadsDirRelPath = "../../uploads"
+const defaultImageName = "IMG-default.png"
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const destination = path.resolve(__dirname, uploadsDirRelPath)
+        cb(null, destination)
+    },
+    filename: (req, file, cb) => {
+        const extension = path.extname(file.originalname)
+        const filename = `IMG-${Date.now()}${extension}`
+        cb(null, filename)
+    }
+})
+
+const upload = multer({
+    storage: storage,
+    fileFilter: (req, file, cb) => {
+        const allowedMimeTypes = ["image/jpeg", "image/png"]
+        if (allowedMimeTypes.includes(file.mimetype)) {
+            return cb(null, true)
+        } else {
+            return cb(null, false)
+        }
+    }
+})
 
 export class UserController {
 
-    validators = [
+    uploadImage(fieldName: string): express.RequestHandler {
+        return (req, res) => {
+            upload.single(fieldName)(req, res, async (err) => {
+                if (err || !req.file) {
+                    if (err) console.log(err)
+                    return res.json({
+                        message: "File upload error.",
+                        success: false
+                    })
+                }
+
+                try {
+                    const { width, height } = await sharp(req.file.path).metadata()
+                    if (width < 100 || height < 100 || width > 300 || height > 300) {
+                        await unlink(req.file.path)
+                        return res.json({
+                            message: "Image dimensions must be between 100 x 100 px and 300 x 300 px.",
+                            success: false
+                        })
+                    }
+
+                    return res.json({
+                        data: req.file.filename,
+                        success: true
+                    })
+                } catch (err) {
+                    console.log(err)
+                    res.json({
+                        message: "Internal server error.",
+                        success: false
+                    })
+                }
+            })
+        }
+    }
+
+    deleteImage = async (req: express.Request, res: express.Response) => {
+        try {
+            const imageName = req.body.imageName
+            const uploadsDirAbsPath = path.resolve(__dirname, uploadsDirRelPath)
+            await unlink(path.join(uploadsDirAbsPath, imageName))
+            return res.json({
+                success: true
+            })
+        } catch (err) {
+            console.log(err)
+            res.json({
+                message: "Internal server error.",
+                success: false
+            })
+        }
+    }
+
+    registerValidators = [
         body("user.type").notEmpty().withMessage("Type is required.")
-        .isIn(["admin", "host", "guest"]).withMessage("Type must be admin, host or guest."),
+        .isIn(["host", "guest"]).withMessage("Type must be host or guest."),
         
         body("user.username").notEmpty().withMessage("Username is required.")
         .isAlphanumeric().withMessage("Username must contain only letters and numbers."),
@@ -48,7 +132,7 @@ export class UserController {
         .withMessage("Credit card number must be valid.")
     ]
 
-    registration = async (req: express.Request, res: express.Response) => {
+    registerHandler = async (req: express.Request, res: express.Response) => {
         let newUser = req.body.user
         const validationErrors = validationResult(req)
         let errors: string[] = []
@@ -72,7 +156,17 @@ export class UserController {
                     errors.push("An account with the given email address already exists.")
                 }
             }
-            
+
+            newUser.password = await bcrypt.hash(newUser.password, 10)
+
+            if (newUser.type === "guest" && newUser.image) {
+                const uploadsDirAbsPath = path.resolve(__dirname, uploadsDirRelPath)
+                await unlink(path.join(uploadsDirAbsPath, newUser.image))
+                newUser.image = ""
+            } else if (newUser.type === "host" && !newUser.image) {
+                newUser.image = defaultImageName
+            }
+
             if (errors.length > 0) {
                 return res.json({
                     data: errors,
@@ -80,11 +174,6 @@ export class UserController {
                     success: false
                 })
             }
-
-            newUser.password = await bcrypt.hash(newUser.password, 10)
-
-            // await image upload?
-            // newUser.image = ...
 
             await new UserModel(newUser).save()
 
@@ -101,7 +190,7 @@ export class UserController {
         }
     }
 
-    register = [ this.validators, this.registration ]
+    register = [this.registerValidators, this.registerHandler]
 
     login = async (req: express.Request, res: express.Response) => {
         const { username, password, isAdmin } = req.body

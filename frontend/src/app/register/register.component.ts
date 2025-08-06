@@ -60,7 +60,7 @@ export class RegisterComponent implements OnInit {
         Validators.required,
         Validators.email
       ]],
-      image: [null],
+      image: [""],
       creditCard: ["", [
         Validators.required,
         Validators.pattern(
@@ -71,7 +71,10 @@ export class RegisterComponent implements OnInit {
         )
       ]]
     }, {
-      validators: [this.validatorPasswordsMatch]
+      validators: [
+        this.validatorPasswordsMatch,
+        this.validatorImageGuestType
+      ]
     })
   }
 
@@ -104,11 +107,7 @@ export class RegisterComponent implements OnInit {
     }
   }
 
-  private validatorPasswordsMatch(registerFormControl: AbstractControl): null | ValidationErrors {
-    const error = {
-      passwordsMatch: true
-    }
-
+  private validatorPasswordsMatch(registerFormControl: AbstractControl): ValidationErrors | null {
     const passwordControl = registerFormControl.get("password")
     const passwordConfirmationControl = registerFormControl.get("passwordConfirmation")
     if (!passwordControl || !passwordConfirmationControl) return null
@@ -118,7 +117,9 @@ export class RegisterComponent implements OnInit {
     if (!password || !passwordConfirmation) return null
 
     if (password !== passwordConfirmation) {
-      passwordConfirmationControl.setErrors(error)
+      passwordConfirmationControl.setErrors({
+        passwordsMatch: true
+      })
       return {
         passwordsMatch: true
       }
@@ -138,13 +139,27 @@ export class RegisterComponent implements OnInit {
     }
   }
 
+  validatorImageGuestType(registerFormControl: AbstractControl): ValidationErrors | null {
+    const typeControl = registerFormControl.get("type")
+    const imageControl = registerFormControl.get("image")
+    if (!typeControl || !imageControl) return null
+
+    const type = typeControl.value
+    const image = imageControl.value
+    if (!type) return null
+
+    if (type === "guest" && image) {
+      return {
+        imageGuestType: true
+      }
+    } else {
+      return null
+    }
+  }
+
   isInvalid(controlName: string): boolean {
     const control = this.registerForm.get(controlName)
     return control? control.touched && control.invalid : false
-  }
-
-  uploadImage() {
-    // this.user.image = ""
   }
 
   clearPasswords() {
@@ -152,6 +167,72 @@ export class RegisterComponent implements OnInit {
       password: "",
       passwordConfirmation: ""
     })
+  }
+
+  clearEvent(event: any) {
+    event.target.value = ""
+  }
+
+  clearImage() {
+    this.registerForm.get("image")!.setValue("")
+  }
+
+  uploadImage(event: any) {
+    const image = this.registerForm.get("image")!.value
+    if (image) {
+      this.usersService.deleteImage(image).subscribe((res) => {
+        if (!res.success) {
+          alert(res.message)
+        }
+      })
+    }
+
+    const file = event.target.files[0]
+    if (!file) {
+      this.clearEvent(event)
+      this.clearImage()
+      return
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png"]
+    if (!allowedTypes.includes(file.type)) {
+      alert("Only JPG and PNG formats are allowed.")
+      this.clearEvent(event)
+      this.clearImage()
+      return
+    }
+
+    const img = new Image()
+    img.onload = () => {
+      const width = img.width
+      const height = img.height
+      if (width < 100 || height < 100 || width > 300 || height > 300) {
+        alert("Image dimensions must be between 100 x 100 px and 300 x 300 px.")
+        this.clearEvent(event)
+        this.clearImage()
+        return
+      }
+
+      const formData = new FormData()
+      formData.append("image", file, file.name)
+      this.usersService.uploadImage(formData).subscribe((res) => {
+        if (res.success) {
+          this.registerForm.get("image")!.setValue(res.data)
+        } else {
+          alert(res.message)
+          this.clearEvent(event)
+          this.clearImage()
+          this.clearPasswords()
+        }
+      })
+    }
+
+    const fileReader = new FileReader()
+    fileReader.onload = (e) => {
+      img.src = e.target?.result as string
+    }
+
+    fileReader.readAsDataURL(file)
   }
 
   register() {
@@ -162,16 +243,16 @@ export class RegisterComponent implements OnInit {
     } else {
       const user = new User(this.registerForm.value)
       const passwordConfirmation = this.registerForm.get("passwordConfirmation")!.value
-      this.usersService.register(user, passwordConfirmation).subscribe((resp) => {
-        if (resp.success) {
-          alert(resp.message)
+      this.usersService.register(user, passwordConfirmation).subscribe((res) => {
+        if (res.success) {
+          alert(res.message)
           this.router.navigate(["login"])
           return
-        } else if (resp.data) {
-          let errors = [resp.message, ...resp.data].join('\n')
+        } else if (res.data) {
+          let errors = [res.message, ...res.data].join('\n')
           alert(errors)
         } else {
-          alert(resp.message)
+          alert(res.message)
         }
         this.clearPasswords()
       })

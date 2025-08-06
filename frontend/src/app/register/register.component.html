@@ -60,9 +60,10 @@
     <input type="email" id="email" formControlName="email" [ngClass]="{'invalid': isInvalid('email')}" required />
   </div>
 
-  <div>
+  <div *ngIf="registerForm.get('type')!.value === 'host'">
     <label for="image">Image:</label>
-    <input type="file" id="image" formControlName="image" [ngClass]="{'invalid': isInvalid('image')}" (change)="uploadImage()" />
+    <input type="file" id="image" (change)="uploadImage($event)" />
+    <input type="hidden" formControlName="image" />
   </div>
 
   <div>

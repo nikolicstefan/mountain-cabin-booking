@@ -16,5 +16,6 @@ connection.once("open", () => {
 const router = express.Router()
 router.use("/users", userRouter)
 
+app.use("/uploads", express.static("uploads"))
 app.use("/", router)
 app.listen(4000, () => console.log(`Express server running on port 4000`))

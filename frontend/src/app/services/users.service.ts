@@ -12,6 +12,15 @@ export class UsersService {
 
   url = "http://localhost:4000/users"
 
+  uploadImage(formData: FormData) {
+    return this.http.post<Response<string>>(`${this.url}/upload-image`, formData)
+  }
+
+  deleteImage(imageName: string) {
+    const body = { imageName }
+    return this.http.post<Response<null>>(`${this.url}/delete-image`, body)
+  }
+
   register(user: User, passwordConfirmation: string) {
     const body = { user, passwordConfirmation }
     return this.http.post<Response<string[]>>(`${this.url}/register`, body)
