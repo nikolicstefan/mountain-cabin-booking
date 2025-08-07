@@ -39,7 +39,7 @@ export class UserController {
     multipartFormDataParser = (req: express.Request, res: express.Response, next: express.NextFunction) => {
         multerInstance.single("image")(req, res, async (err) => {
             if (err) {
-                console.log(err)
+                console.error(err)
                 req.body.multerError = "File upload error."
             } else if (!req.file) {
                 req.body.multerError = "No file uploaded."
@@ -51,7 +51,7 @@ export class UserController {
                         req.body.multerError = "Image dimensions must be between 100 x 100 px and 300 x 300 px."
                     }
                 } catch (err) {
-                    console.log(err)
+                    console.error(err)
                     req.body.multerError = "Internal server error."
                 }
             }
@@ -60,7 +60,7 @@ export class UserController {
                 req.body.user = JSON.parse(req.body.user)
                 next()
             } catch (err) {
-                console.log(err)
+                console.error(err)
                 return res.json({
                     message: "Internal server error.",
                     success: false
@@ -172,7 +172,7 @@ export class UserController {
                 success: true
             })
         } catch (err) {
-            console.log(err)
+            console.error(err)
             res.json({
                 message: "Internal server error.",
                 success: false
@@ -215,7 +215,7 @@ export class UserController {
                 success: false
             })
         } catch (err) {
-            console.log(err)
+            console.error(err)
             res.json({
                 message: "Internal server error.",
                 success: false
