@@ -283,32 +283,37 @@ export class AuthController {
                     username: currentUser.username
                 })
 
-                if (user) {
-                    if (user.password) {
-                        let isMatch = await bcrypt.compare(oldPassword, user.password)
+                if (user && user.password) {
+                    let isMatch = await bcrypt.compare(oldPassword, user.password)
 
-                        if (isMatch) {
-                            user.password = await bcrypt.hash(newPassword, 10)
+                    if (isMatch) {
+                        user.password = await bcrypt.hash(newPassword, 10)
 
-                            await user.save()
+                        await user.save()
+
+                        req.session.destroy((err) => {
+                            if (err) {
+                                console.log(err)
+                                return res.json({
+                                    message: "Internal server error.",
+                                    success: false
+                                })
+                            }
+
+                            res.clearCookie("connect.sid")
 
                             return res.json({
                                 message: "Password change successful.",
                                 success: true
                             })
-                        }
-                    } else {
-                        return res.json({
-                            message: "Internal server error.",
-                            success: false
                         })
                     }
+                } else {
+                    return res.json({
+                        message: "Invalid password.",
+                        success: false
+                    })
                 }
-
-                return res.json({
-                    message: "Invalid username or password.",
-                    success: false
-                })
             } catch (err) {
                 console.error(err)
                 return res.json({

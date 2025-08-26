@@ -56,7 +56,16 @@ export class AuthService {
     const payload = { oldPassword, newPassword, newPasswordConfirmation }
     return this.http.post<ServerResponse<string[]>>(`${this.url}/change-password`, payload, {
       withCredentials: true
-    })
+    }).pipe(tap((res) => {
+      if (res.success) {
+        this.currentUserSubject.next(null)
+      } else {
+        // alert(res.message)
+      }
+    }), catchError((err) => {
+      console.error(err)
+      return throwError(() => err)
+    }))
   }
 
   logout() {
