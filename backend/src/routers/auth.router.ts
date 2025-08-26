@@ -1,0 +1,22 @@
+import express from 'express'
+import { AuthController } from '../controllers/auth.controller'
+
+const authRouter = express.Router()
+
+authRouter.route("/register").post(
+    ...new AuthController().register
+)
+
+authRouter.route("/login").post(
+    (req, res) => new AuthController().login(req, res)
+)
+
+authRouter.route("/load-current-user").get(
+    (req, res) => new AuthController().loadCurrentUser(req, res)
+)
+
+authRouter.route("/logout").get(
+    (req, res) => new AuthController().logout(req, res)
+)
+
+export default authRouter

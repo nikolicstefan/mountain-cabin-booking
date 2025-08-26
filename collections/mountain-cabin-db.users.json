@@ -1,0 +1,51 @@
+[{
+  "_id": {
+    "$oid": "68ad31822d00085658beed31"
+  },
+  "type": "admin",
+  "username": "admin",
+  "password": "$2b$10$8Xf4ea.O/HcZMuBCR/5qKu8tVKKaOX9pZkub73di47fhiMIS7KV0S",
+  "firstName": "admin",
+  "lastName": "admin",
+  "sex": "m",
+  "address": "admin 1",
+  "phone": "0601234567",
+  "email": "admin@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "4716471647164716",
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68ad32072d00085658beed34"
+  },
+  "type": "owner",
+  "username": "owner",
+  "password": "$2b$10$p9Jg6qnTPTF2ZNWBIdBoWOJEP5SysWfK9ntdjNc/8RZBUdXW2t.Za",
+  "firstName": "owner",
+  "lastName": "owner",
+  "sex": "m",
+  "address": "owner 2",
+  "phone": "0612345678",
+  "email": "owner@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "5111222233334444",
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68ad323a2d00085658beed37"
+  },
+  "type": "tourist",
+  "username": "tourist",
+  "password": "$2b$10$TJbZRfLKopoqZDmpiiUkTOzgZ8iA1LbhHGcfXpTyOruATBevpKf8m",
+  "firstName": "tourist",
+  "lastName": "tourist",
+  "sex": "m",
+  "address": "tourist 3",
+  "phone": "0623456789",
+  "email": "tourist@gmail.com",
+  "image": "",
+  "creditCard": "5222333344445555",
+  "__v": 0
+}]

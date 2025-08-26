@@ -3,9 +3,9 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule } from '@a
 import { ValidationErrors, ValidatorFn, Validators } from '@angular/forms'
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { User } from '../models/user';
-import { UsersService } from '../services/users.service';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { AuthService } from '../../services/auth/auth.service';
+import { filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-register',
@@ -21,15 +21,24 @@ export class RegisterComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    private usersService: UsersService,
+    private authService: AuthService,
     private router: Router
   ) { }
 
   ngOnInit(): void {
+    this.authService.currentUser$.pipe(
+      filter(currentUser => currentUser !== null),
+      take(1)
+    ).subscribe((currentUser) => {
+      if (currentUser) {
+        this.router.navigate([""])
+      }
+    })
+
     this.registerForm = this.formBuilder.group({
-      type: ["guest", [
+      type: ["", [
         Validators.required,
-        this.validatorAllowedValues(["admin", "host", "guest"])
+        this.validatorAllowedValues(["admin", "owner", "tourist"])
       ]],
       username: ["", [
         Validators.required,
@@ -48,7 +57,7 @@ export class RegisterComponent implements OnInit {
       passwordConfirmation: ["", Validators.required],
       firstName: ["", Validators.required],
       lastName: ["", Validators.required],
-      sex: ["m", [
+      sex: ["", [
         Validators.required,
         this.validatorAllowedValues(["m", "f"])
       ]],
@@ -149,7 +158,7 @@ export class RegisterComponent implements OnInit {
     const image = imageControl.value
     if (!type) return null
 
-    if (type === "guest" && image) {
+    if (type === "tourist" && image) {
       return {
         imageGuestType: true
       }
@@ -228,18 +237,24 @@ export class RegisterComponent implements OnInit {
         formData.append("image", this.selectedImage, this.selectedImage.name)
       }
 
-      this.usersService.register(formData).subscribe((res) => {
-        if (res.success) {
-          alert(res.message)
-          this.router.navigate(["login"])
-          return
-        } else if (res.data) {
-          let errors = [res.message, ...res.data].join('\n')
-          alert(errors)
-        } else {
-          alert(res.message)
+      this.authService.register(formData).subscribe({
+        next: (res) => {
+          if (res.success) {
+            alert(res.message)
+            this.router.navigate(["login"])
+            return
+          } else if (res.payload) {
+            let errors = [res.message, ...res.payload].join('\n')
+            alert(errors)
+          } else {
+            alert(res.message)
+          }
+          this.clearPasswords()
+        },
+        error: (err) => {
+          console.error(err)
+          this.clearPasswords()
         }
-        this.clearPasswords()
       })
     }
   }

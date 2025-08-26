@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { UsersService } from '../services/users.service';
+import { AuthService } from '../../services/auth/auth.service';
+import { filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -18,15 +19,25 @@ export class LoginComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    private usersService: UsersService,
+    private authService: AuthService,
     private router: Router
   ) { }
 
   ngOnInit(): void {
     this.checkUrl()
+
     this.loginForm = this.formBuilder.group({
       username: ['', Validators.required],
       password: ['', Validators.required]
+    })
+
+    this.authService.currentUser$.pipe(
+      filter(currentUser => currentUser !== null),
+      take(1)
+    ).subscribe((currentUser) => {
+      if (currentUser) {
+        this.router.navigate([""])
+      }
     })
   }
 
@@ -54,22 +65,28 @@ export class LoginComponent implements OnInit {
       return
     } else {
       const { username, password } = this.loginForm.value
-      this.usersService.login(username, password, this.isAdmin).subscribe((res) => {
-        const userData = res.data
-        if (res.success && userData) {
-          if (userData.type === "admin" && this.isAdmin === true) {
-            this.router.navigate(["admin"])
-          } else if (userData.type === "host" && this.isAdmin === false) {
-            this.router.navigate(["host"])
-          } else if (userData.type === "guest" && this.isAdmin === false) {
-            this.router.navigate(["guest"])
+      this.authService.login(username, password, this.isAdmin).subscribe({
+        next: (res) => {
+          const userData = res.payload
+          if (res.success && userData) {
+            if (userData.type === "admin" && this.isAdmin === true) {
+              this.router.navigate(["admin"])
+            } else if (userData.type === "owner" && this.isAdmin === false) {
+              this.router.navigate(["owner"])
+            } else if (userData.type === "tourist" && this.isAdmin === false) {
+              this.router.navigate(["tourist"])
+            } else {
+              alert(res.message)
+            }
           } else {
             alert(res.message)
           }
-        } else {
-          alert(res.message)
+          this.clearPassword()
+        },
+        error: (err) => {
+          console.error(err)
+          this.clearPassword()
         }
-        this.clearPassword()
       })
     }
   }

@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light px-3 shadow-sm">
+  <div class="d-flex justify-content-center w-100 align-items-center">
+    <ng-container *ngIf="currentUser$ | async as currentUser; else guest">
+      <ng-container [ngSwitch]="currentUser.type">
+
+        <ng-container *ngSwitchCase="'admin'">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/"><i class="bi bi-house-door"></i> Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" (click)="logout(); $event.preventDefault()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'owner'">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/"><i class="bi bi-house-door"></i> Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" (click)="logout(); $event.preventDefault()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'tourist'">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/"><i class="bi bi-house-door"></i> Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" (click)="logout(); $event.preventDefault()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </li>
+          </ul>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #guest>
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" routerLink="/"><i class="bi bi-house-door"></i> Home</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/register"><i class="bi bi-pencil-square"></i> Register</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/login"><i class="bi bi-person"></i> Login</a></li>
+      </ul>
+    </ng-template>
+  </div>
+</nav>

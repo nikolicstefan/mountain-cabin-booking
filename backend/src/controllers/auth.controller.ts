@@ -6,14 +6,15 @@ import sharp from 'sharp'
 import path from 'path'
 import { unlink } from 'fs/promises'
 import UserModel from '../models/user'
+import { ServerResponse } from '../../../shared/types/server-response'
+import { CurrentUser } from '../../../shared/types/current-user'
 
-const uploadsDirRelPath = "../../uploads"
+const uploadsDir = path.join(process.cwd(), "uploads")
 const defaultImageName = "IMG-default.png"
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        const destination = path.resolve(__dirname, uploadsDirRelPath)
-        cb(null, destination)
+        cb(null, uploadsDir)
     },
     filename: (req, file, cb) => {
         const extension = path.extname(file.originalname)
@@ -34,9 +35,9 @@ const multerInstance = multer({
     }
 })
 
-export class UserController {
+export class AuthController {
 
-    multipartFormDataParser = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    multipartFormDataParser = (req: express.Request, res: express.Response<ServerResponse<null>>, next: express.NextFunction) => {
         multerInstance.single("image")(req, res, async (err) => {
             if (err) {
                 console.error(err)
@@ -71,7 +72,7 @@ export class UserController {
 
     registerValidators = [
         body("user.type").notEmpty().withMessage("Type is required.")
-        .isIn(["host", "guest"]).withMessage("Type must be host or guest."),
+        .isIn(["owner", "tourist"]).withMessage("Type must be owner or tourist."),
         
         body("user.username").notEmpty().withMessage("Username is required.")
         .isAlphanumeric().withMessage("Username must contain only letters and numbers."),
@@ -112,7 +113,7 @@ export class UserController {
         .withMessage("Credit card number must be valid.")
     ]
 
-    registerHandler = async (req: express.Request, res: express.Response) => {
+    registerHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
         let newUser = req.body.user
         let errors: string[] = []
 
@@ -144,20 +145,20 @@ export class UserController {
 
             if (errors.length > 0) {
                 return res.json({
-                    data: errors,
-                    message: "Registration unsuccessful.",
+                    payload: errors,
+                    message: "Registration successful.",
                     success: false
                 })
             }
 
             newUser.password = await bcrypt.hash(newUser.password, 10)
 
-            if (newUser.type === "guest") {
+            if (newUser.type === "tourist") {
                 if (req.file) {
                     await unlink(req.file.path)
                 }
                 newUser.image = ""
-            } else if (newUser.type === "host") {
+            } else if (newUser.type === "owner") {
                 if (req.file && newUser.image === "selected") {
                     newUser.image = req.file.filename
                 } else {
@@ -167,13 +168,13 @@ export class UserController {
 
             await new UserModel(newUser).save()
 
-            res.json({
+            return res.json({
                 message: "Registration successful.",
                 success: true
             })
         } catch (err) {
             console.error(err)
-            res.json({
+            return res.json({
                 message: "Internal server error.",
                 success: false
             })
@@ -182,7 +183,7 @@ export class UserController {
 
     register = [this.multipartFormDataParser, this.registerValidators, this.registerHandler]
 
-    login = async (req: express.Request, res: express.Response) => {
+    login = async (req: express.Request, res: express.Response<ServerResponse<CurrentUser>>) => {
         const { username, password, isAdmin } = req.body
 
         try {
@@ -192,12 +193,16 @@ export class UserController {
                 if (user.password) {
                     let isMatch = await bcrypt.compare(password, user.password)
 
-                    if (isMatch) {
+                    if (isMatch && user.type && user.username) {
+                        const currentUser = {
+                            type: user.type,
+                            username: user.username
+                        }
+
+                        req.session.user = currentUser
+
                         return res.json({
-                            data: {
-                                type: user.type,
-                                username: user.username
-                            },
+                            payload: currentUser,
                             message: "Login successful.",
                             success: true
                         })
@@ -210,17 +215,48 @@ export class UserController {
                 }
             }
             
-            res.json({
+            return res.json({
                 message: "Invalid username or password.",
                 success: false
             })
         } catch (err) {
             console.error(err)
-            res.json({
+            return res.json({
                 message: "Internal server error.",
                 success: false
             })
         }
+    }
+
+    loadCurrentUser = (req: express.Request, res: express.Response<ServerResponse<CurrentUser>>) => {
+        if (req.session.user) {
+            return res.json({
+                payload: req.session.user,
+                success: true
+            })
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    logout = (req: express.Request, res: express.Response<ServerResponse<null>>) => {
+        req.session.destroy((err) => {
+            if (err) {
+                console.log(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+            res.clearCookie("connect.sid")
+            return res.json({
+                message: "Logout successful.",
+                success: true
+            })
+        })
     }
 
 }

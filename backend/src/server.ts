@@ -1,20 +1,41 @@
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
-import userRouter from './routers/user.router'
+import session from 'express-session'
+import { randomBytes } from 'crypto'
+import authRouter from './routers/auth.router'
 
 const app = express()
-app.use(cors())
+
+app.use(cors({
+    origin: "http://localhost:4200",
+    credentials: true
+}))
+
 app.use(express.json())
 
-mongoose.connect("mongodb://localhost:27017/planinska-vikendica-db")
+const secret = randomBytes(64).toString("hex")
+app.use(session({
+    secret: secret,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60 * 24 // 1 day
+    }
+}))
+
+mongoose.connect("mongodb://localhost:27017/mountain-cabin-db")
 const connection = mongoose.connection
 connection.once("open", () => {
     console.log("Database connected")
 })
 
 const router = express.Router()
-router.use("/users", userRouter)
+router.use("/auth", authRouter)
 
 app.use("/uploads", express.static("uploads"))
 app.use("/", router)
