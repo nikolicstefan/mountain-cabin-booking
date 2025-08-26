@@ -1,5 +1,6 @@
 import express from 'express'
 import { body, validationResult } from 'express-validator'
+import { Types } from 'mongoose'
 import bcrypt from 'bcryptjs'
 import multer from 'multer'
 import sharp from 'sharp'
@@ -195,8 +196,8 @@ export class AuthController {
 
                     if (isMatch && user.type && user.username) {
                         const currentUser = {
-                            type: user.type,
-                            username: user.username
+                            _id: user._id.toString(),
+                            type: user.type
                         }
 
                         req.session.user = currentUser
@@ -280,7 +281,7 @@ export class AuthController {
         if (currentUser) {
             try {
                 const user = await UserModel.findOne({
-                    username: currentUser.username
+                    _id: new Types.ObjectId(currentUser._id)
                 })
 
                 if (user && user.password) {
