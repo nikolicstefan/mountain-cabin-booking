@@ -2,9 +2,12 @@
   <div class="form-wrapper p-4 shadow rounded">
     <h2 class="text-center mb-4">Register</h2>
     <form [formGroup]="registerForm" (ngSubmit)="register()">
-
+      <!-- Type -->
       <div class="mb-3">
-        <label class="form-label"><i class="bi bi-person-lines-fill"></i> Type</label><br>
+        <label class="form-label">
+          <i class="bi bi-person-badge me-2"></i>Type
+        </label>
+        <br>
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" id="typeOwner" name="type" formControlName="type" value="owner" />
           <label class="form-check-label" for="typeOwner">Owner</label>
@@ -14,40 +17,54 @@
           <label class="form-check-label" for="typeTourist">Tourist</label>
         </div>
       </div>
-
+      <!-- Username -->
       <div class="mb-3">
-        <label for="username" class="form-label"><i class="bi bi-person"></i> Username</label>
+        <label for="username" class="form-label">
+          <i class="bi bi-person me-2"></i>Username
+        </label>
         <input type="text" id="username" formControlName="username"
                [ngClass]="{'is-invalid': isInvalid('username')}" class="form-control" required>
       </div>
-
+      <!-- Password -->
       <div class="mb-3">
-        <label for="password" class="form-label"><i class="bi bi-lock"></i> Password</label>
+        <label for="password" class="form-label">
+          <i class="bi bi-shield-lock me-2"></i>Password
+        </label>
         <input type="password" id="password" formControlName="password"
                [ngClass]="{'is-invalid': isInvalid('password')}" class="form-control" required>
       </div>
-
+      <!-- Password Confirmation -->
       <div class="mb-3">
-        <label for="passwordConfirmation" class="form-label"><i class="bi bi-lock-fill"></i> Confirm Password</label>
+        <label for="passwordConfirmation" class="form-label">
+          <i class="bi bi-shield-check me-2"></i>Confirm Password
+        </label>
         <input type="password" id="passwordConfirmation" formControlName="passwordConfirmation"
                [ngClass]="{'is-invalid': isInvalid('passwordConfirmation')}" class="form-control" required>
       </div>
-
+      <!-- First Name -->
       <div class="row">
         <div class="col-md-6 mb-3">
-          <label for="firstName" class="form-label"><i class="bi bi-person-badge"></i> First Name</label>
+          <label for="firstName" class="form-label">
+            <i class="bi bi-person-vcard me-2"></i>First Name
+          </label>
           <input type="text" id="firstName" formControlName="firstName"
                  [ngClass]="{'is-invalid': isInvalid('firstName')}" class="form-control" required>
         </div>
+        <!-- Last Name -->
         <div class="col-md-6 mb-3">
-          <label for="lastName" class="form-label"><i class="bi bi-person-badge-fill"></i> Last Name</label>
+          <label for="lastName" class="form-label">
+            <i class="bi bi-person-vcard-fill me-2"></i>Last Name
+          </label>
           <input type="text" id="lastName" formControlName="lastName"
                  [ngClass]="{'is-invalid': isInvalid('lastName')}" class="form-control" required>
         </div>
       </div>
-
+      <!-- Sex -->
       <div class="mb-3">
-        <label class="form-label"><i class="bi bi-gender-ambiguous"></i> Sex</label><br>
+        <label class="form-label">
+          <i class="bi bi-gender-ambiguous me-2"></i>Sex
+        </label>
+        <br>
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" id="sexM" name="sex" formControlName="sex" value="m" />
           <label class="form-check-label" for="sexM">Male</label>
@@ -57,37 +74,49 @@
           <label class="form-check-label" for="sexF">Female</label>
         </div>
       </div>
-
+      <!-- Address -->
       <div class="mb-3">
-        <label for="address" class="form-label"><i class="bi bi-geo-alt"></i> Address</label>
+        <label for="address" class="form-label">
+          <i class="bi bi-geo-alt me-2"></i>Address
+        </label>
         <input type="text" id="address" formControlName="address"
                [ngClass]="{'is-invalid': isInvalid('address')}" class="form-control" required>
       </div>
-
+      <!-- Phone -->
       <div class="mb-3">
-        <label for="phone" class="form-label"><i class="bi bi-telephone"></i> Phone</label>
+        <label for="phone" class="form-label">
+          <i class="bi bi-telephone me-2"></i>Phone
+        </label>
         <input type="tel" id="phone" formControlName="phone"
                [ngClass]="{'is-invalid': isInvalid('phone')}" class="form-control" required>
       </div>
-
+      <!-- Email -->
       <div class="mb-3">
-        <label for="email" class="form-label"><i class="bi bi-envelope"></i> Email</label>
+        <label for="email" class="form-label">
+          <i class="bi bi-envelope-at me-2"></i>Email
+        </label>
         <input type="email" id="email" formControlName="email"
                [ngClass]="{'is-invalid': isInvalid('email')}" class="form-control" required>
       </div>
-
+      <!-- Image -->
       <div class="mb-3" *ngIf="registerForm.get('type')!.value === 'owner'">
-        <label for="image" class="form-label"><i class="bi bi-image"></i> Image</label>
+        <label for="image" class="form-label">
+          <i class="bi bi-image me-2"></i>Image
+        </label>
         <input type="file" id="image" formControlName="image" class="form-control" (change)="selectImage($event)">
       </div>
-
+      <!-- Credit Card -->
       <div class="mb-3">
-        <label for="creditCard" class="form-label"><i class="bi bi-credit-card"></i> Credit Card</label>
+        <label for="creditCard" class="form-label">
+          <i class="bi bi-credit-card me-2"></i>Credit Card
+        </label>
         <input type="number" id="creditCard" formControlName="creditCard"
                [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control" required>
       </div>
-
-      <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-circle"></i> Register</button>
+      <!-- Submit Button -->
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-check-circle me-2"></i>Register
+      </button>
     </form>
   </div>
 </div>

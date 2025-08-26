@@ -15,6 +15,10 @@ authRouter.route("/load-current-user").get(
     (req, res) => new AuthController().loadCurrentUser(req, res)
 )
 
+authRouter.route("/change-password").post(
+    ...new AuthController().changePassword
+)
+
 authRouter.route("/logout").get(
     (req, res) => new AuthController().logout(req, res)
 )

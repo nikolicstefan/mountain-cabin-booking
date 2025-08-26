@@ -67,13 +67,13 @@ export class LoginComponent implements OnInit {
       const { username, password } = this.loginForm.value
       this.authService.login(username, password, this.isAdmin).subscribe({
         next: (res) => {
-          const userData = res.payload
-          if (res.success && userData) {
-            if (userData.type === "admin" && this.isAdmin === true) {
+          const currentUser = res.payload
+          if (res.success && currentUser) {
+            if (currentUser.type === "admin" && this.isAdmin === true) {
               this.router.navigate(["admin"])
-            } else if (userData.type === "owner" && this.isAdmin === false) {
+            } else if (currentUser.type === "owner" && this.isAdmin === false) {
               this.router.navigate(["owner"])
-            } else if (userData.type === "tourist" && this.isAdmin === false) {
+            } else if (currentUser.type === "tourist" && this.isAdmin === false) {
               this.router.navigate(["tourist"])
             } else {
               alert(res.message)

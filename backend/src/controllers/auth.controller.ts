@@ -146,7 +146,7 @@ export class AuthController {
             if (errors.length > 0) {
                 return res.json({
                     payload: errors,
-                    message: "Registration successful.",
+                    message: "Registration unsuccessful.",
                     success: false
                 })
             }
@@ -214,7 +214,7 @@ export class AuthController {
                     })
                 }
             }
-            
+
             return res.json({
                 message: "Invalid username or password.",
                 success: false
@@ -241,6 +241,90 @@ export class AuthController {
             })
         }
     }
+
+    changePasswordValidators = [
+        body("newPassword").notEmpty().withMessage("New password is required.")
+        .custom((value, { req }) => {
+            return value == req.body.newPasswordConfirmation
+        }).withMessage("New password and new password confirmation do not match.")
+        .isLength({
+            min: 6,
+            max: 10
+        }).withMessage("New password must be between 6 and 10 characters long.")
+        .matches(/^(?=[A-Za-z])/).withMessage("New password must start with a letter.")
+        .matches(/(?=.*[A-Z])/).withMessage("New password must contain at least one uppercase letter.")
+        .matches(/(?=.*[a-z].*[a-z].*[a-z])/).withMessage("New password must contain at least three lowercase letters.")
+        .matches(/(?=.*\d)/).withMessage("New password must contain at least one digit.")
+        .matches(/(?=.*[!-\/:-@\[-`{-~])/).withMessage("New password must contain at least one special character.")
+    ]
+
+    changePasswordHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        let errors: string[] = []
+
+        const validationErrors = validationResult(req)
+        if (!validationErrors.isEmpty()) {
+            errors = validationErrors.array().map(error => error.msg)
+        }
+
+        if (errors.length > 0) {
+            return res.json({
+                payload: errors,
+                message: "Password change unsuccessful.",
+                success: false
+            })
+        }
+
+        const currentUser = req.session.user
+        const { oldPassword, newPassword } = req.body
+        
+        if (currentUser) {
+            try {
+                const user = await UserModel.findOne({
+                    username: currentUser.username
+                })
+
+                if (user) {
+                    if (user.password) {
+                        let isMatch = await bcrypt.compare(oldPassword, user.password)
+
+                        if (isMatch) {
+                            user.password = await bcrypt.hash(newPassword, 10)
+
+                            await user.save()
+
+                            return res.json({
+                                message: "Password change successful.",
+                                success: true
+                            })
+                        }
+                    } else {
+                        return res.json({
+                            message: "Internal server error.",
+                            success: false
+                        })
+                    }
+                }
+
+                return res.json({
+                    message: "Invalid username or password.",
+                    success: false
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    changePassword = [this.changePasswordValidators, this.changePasswordHandler]
 
     logout = (req: express.Request, res: express.Response<ServerResponse<null>>) => {
         req.session.destroy((err) => {

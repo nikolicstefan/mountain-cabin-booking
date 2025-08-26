@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
 import { ServerResponse } from '../../../../../shared/types/server-response';
 import { CurrentUser } from '../../../../../shared/types/current-user';
 
@@ -17,12 +17,13 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   register(formData: FormData) {
-    return this.http.post<ServerResponse<string[]>>(`${this.url}/register`, formData)
+    const payload = formData
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/register`, payload)
   }
 
   login(username: string, password: string, isAdmin: boolean) {
-    const credentials = { username, password, isAdmin }
-    return this.http.post<ServerResponse<CurrentUser>>(`${this.url}/login`, credentials, {
+    const payload = { username, password, isAdmin }
+    return this.http.post<ServerResponse<CurrentUser>>(`${this.url}/login`, payload, {
       withCredentials: true
     }).pipe(tap((res) => {
       if (res.success && res.payload) {
@@ -48,6 +49,13 @@ export class AuthService {
       }, error: (err) => {
         this.currentUserSubject.next(null)
       }
+    })
+  }
+
+  changePassword(oldPassword: string, newPassword: string, newPasswordConfirmation: string) {
+    const payload = { oldPassword, newPassword, newPasswordConfirmation }
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/change-password`, payload, {
+      withCredentials: true
     })
   }
 
