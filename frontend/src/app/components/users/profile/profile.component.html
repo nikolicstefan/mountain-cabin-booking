@@ -1,1 +1,45 @@
-<p>profile works!</p>
+<div class="container my-4">
+  <div class="row justify-content-center">
+    <div class="col-md-4 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header text-center bg-primary text-white">
+          <h3>Profile</h3>
+        </div>
+        <div class="card-body text-center">
+          <img [src]="'http://localhost:4000/uploads/' + user.image"
+               alt="Profile Image" class="rounded-circle mb-4" width="120" height="120">
+          <ul class="list-group list-group-flush text-start">
+            <!-- First Name -->
+            <li class="list-group-item">
+              <i class="bi bi-person-vcard me-2"></i>First Name: {{user.firstName}}
+            </li>
+            <!-- Last Name -->
+            <li class="list-group-item">
+              <i class="bi bi-person-vcard-fill me-2"></i>Last Name: {{user.lastName}}
+            </li>
+            <!-- Address -->
+            <li class="list-group-item">
+              <i class="bi bi-geo-alt me-2"></i>Address: {{user.address}}
+            </li>
+            <!-- Phone -->
+            <li class="list-group-item">
+              <i class="bi bi-telephone me-2"></i>Phone: {{user.phone}}
+            </li>
+            <!-- Email -->
+            <li class="list-group-item">
+              <i class="bi bi-envelope-at me-2"></i>Email: {{user.email}}
+            </li>
+            <!-- Credit Card -->
+            <li class="list-group-item" *ngIf="user.type === 'tourist'">
+              <i class="bi bi-credit-card me-2"></i>Credit Card: {{user.creditCard}}
+            </li>
+          </ul>
+          <!-- Update Profile Button -->
+          <div class="mt-4">
+            <button class="btn btn-primary"><i class="bi bi-pencil-square me-2"></i>Update Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

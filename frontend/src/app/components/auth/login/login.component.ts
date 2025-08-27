@@ -35,12 +35,10 @@ export class LoginComponent implements OnInit {
       password: ["", Validators.required],
     })
 
-    this.authService.currentUser$
-      .pipe(
+    this.authService.currentUser$.pipe(
         filter((currentUser) => currentUser !== null),
         take(1)
-      )
-      .subscribe((currentUser) => {
+      ).subscribe((currentUser) => {
         if (currentUser) {
           this.router.navigate([""])
         }

@@ -11,4 +11,8 @@ userRouter.route("/get-total-tourists").get(
     (req, res) => new UserController().getTotalTourists(req, res)
 )
 
+userRouter.route("/get-user").get(
+    (req, res) => new UserController().getUser(req, res)
+)
+
 export default userRouter

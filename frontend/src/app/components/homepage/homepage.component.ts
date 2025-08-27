@@ -30,8 +30,6 @@ export class HomepageComponent implements OnInit {
         next: (res) => {
           if (res.success && res.payload) {
             this.totalCabins = res.payload
-          } else {
-            console.log(res.message)
           }
         },
         error: (err) => {
@@ -43,8 +41,6 @@ export class HomepageComponent implements OnInit {
         next: (res) => {
           if (res.success && res.payload) {
             this.totalOwners = res.payload
-          } else {
-            console.log(res.message)
           }
         },
         error: (err) => {
@@ -56,8 +52,6 @@ export class HomepageComponent implements OnInit {
         next: (res) => {
           if (res.success && res.payload) {
             this.totalTourists = res.payload
-          } else {
-            console.log(res.message)
           }
         },
         error: (err) => {
@@ -69,8 +63,6 @@ export class HomepageComponent implements OnInit {
         next: (res) => {
           if (res.success && res.payload) {
             this.totalReservationsIn1d = res.payload
-          } else {
-            console.log(res.message)
           }
         },
         error: (err) => {
@@ -82,8 +74,6 @@ export class HomepageComponent implements OnInit {
         next: (res) => {
           if (res.success && res.payload) {
             this.totalReservationsIn7d = res.payload
-          } else {
-            console.log(res.message)
           }
         },
         error: (err) => {
@@ -95,8 +85,6 @@ export class HomepageComponent implements OnInit {
         next: (res) => {
           if (res.success && res.payload) {
             this.totalReservationsIn30d = res.payload
-          } else {
-            console.log(res.message)
           }
         },
         error: (err) => {

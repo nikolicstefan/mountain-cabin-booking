@@ -1,6 +1,5 @@
 import express from 'express'
 import { body, validationResult } from 'express-validator'
-import { Types } from 'mongoose'
 import bcrypt from 'bcryptjs'
 import multer from 'multer'
 import sharp from 'sharp'
@@ -158,7 +157,7 @@ export class AuthController {
                 if (req.file) {
                     await unlink(req.file.path)
                 }
-                newUser.image = ""
+                newUser.image = defaultImageName
             } else if (newUser.type === "owner") {
                 if (req.file && newUser.image === "selected") {
                     newUser.image = req.file.filename
@@ -280,9 +279,7 @@ export class AuthController {
         
         if (currentUser) {
             try {
-                const user = await UserModel.findOne({
-                    _id: new Types.ObjectId(currentUser._id)
-                })
+                const user = await UserModel.findById(currentUser._id)
 
                 if (user && user.password) {
                     let isMatch = await bcrypt.compare(oldPassword, user.password)
