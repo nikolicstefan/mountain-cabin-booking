@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { UserService } from '../../../services/user/user.service';
 import { User } from '../../../../../../shared/models/user';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-profile',
@@ -14,7 +15,10 @@ export class ProfileComponent implements OnInit {
 
   user: User = new User()
 
-  constructor(private userService: UserService) { }
+  constructor(
+    private userService: UserService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     this.userService.getUser().subscribe({
@@ -27,6 +31,10 @@ export class ProfileComponent implements OnInit {
         console.error(err)
       }
     })
+  }
+
+  changePassword() {
+    this.router.navigate(["auth/change-password"])
   }
 
 }

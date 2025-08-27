@@ -196,7 +196,8 @@ export class AuthController {
                     if (isMatch && user.type && user.username) {
                         const currentUser = {
                             _id: user._id.toString(),
-                            type: user.type
+                            type: user.type,
+                            username: user.username
                         }
 
                         req.session.user = currentUser

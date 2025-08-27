@@ -5,6 +5,7 @@ declare module "express-session" {
         user?: {
             _id: string
             type: string
+            username: string
         }
     }
 }
