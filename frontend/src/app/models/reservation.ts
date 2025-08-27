@@ -1,13 +1,13 @@
 export interface Review {
   rating: number
-  comment?: string
-  createdAt: Date
+  comment: string
 }
 
 export class Reservation {
 
   cabin: string = "" // mongoose.Types.ObjectId as string
-  tourist: string = "" // mongoose.Types.ObjectId as string
+  tourist: string = "" // mongoose.Types.ObjectId as string,
+  createdAt: Date = new Date()
   startDate: Date = new Date()
   endDate: Date = new Date()
   adults: number = 0
@@ -18,7 +18,7 @@ export class Reservation {
   status: string = ""
   review: Review = {
     rating: 0,
-    createdAt: new Date()
+    comment: ""
   }
 
   constructor(data?: Partial<Reservation>) {

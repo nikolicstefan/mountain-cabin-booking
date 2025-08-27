@@ -6,6 +6,7 @@ const Schema = mongoose.Schema
 let Reservation = new Schema({
     cabin: { type: mongoose.Schema.Types.ObjectId, ref: "CabinModel" },
     tourist: { type: mongoose.Schema.Types.ObjectId, ref: "UserModel" },
+    createdAt: { type: Date },
     startDate: { type: Date },
     endDate: { type: Date },
     adults: { type: Number },
@@ -17,7 +18,6 @@ let Reservation = new Schema({
     review: {
         rating: { type: Number },
         comment: { type: String },
-        createdAt: { type: Date }
     }
 })
 

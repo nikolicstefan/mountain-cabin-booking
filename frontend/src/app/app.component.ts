@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { HeaderComponent } from './components/header/header.component';
-import { NavigationComponent } from './components/navigation/navigation.component';
+import { HeaderComponent } from './components/layout/header/header.component';
+import { NavigationComponent } from './components/layout/navigation/navigation.component';
 import { AuthService } from './services/auth/auth.service';
 
 @Component({

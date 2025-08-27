@@ -4,7 +4,7 @@ import { ValidationErrors, ValidatorFn, Validators } from '@angular/forms'
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import parsePhoneNumberFromString from 'libphonenumber-js';
-import { AuthService } from '../../services/auth/auth.service';
+import { AuthService } from '../../../services/auth/auth.service';
 import { filter, take } from 'rxjs';
 
 @Component({
@@ -241,7 +241,7 @@ export class RegisterComponent implements OnInit {
         next: (res) => {
           if (res.success) {
             alert(res.message)
-            this.router.navigate(["login"])
+            this.router.navigate(["auth/login"])
             return
           } else if (res.payload) {
             let errors = [res.message, ...res.payload].join('\n')

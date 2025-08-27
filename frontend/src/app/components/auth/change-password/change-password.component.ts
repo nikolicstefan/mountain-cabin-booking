@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { AuthService } from '../../services/auth/auth.service';
+import { AuthService } from '../../../services/auth/auth.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter, take } from 'rxjs';
@@ -27,7 +27,7 @@ export class ChangePasswordComponent implements OnInit {
       take(1)
     ).subscribe((currentUser) => {
       if (!currentUser) {
-        this.router.navigate(["login"])
+        this.router.navigate(["auth/login"])
       }
     })
 
@@ -107,7 +107,7 @@ export class ChangePasswordComponent implements OnInit {
         next: (res) => {
           if (res.success) {
             alert(res.message)
-            this.router.navigate(["login"])
+            this.router.navigate(["auth/login"])
             return
           } else if (res.payload) {
             let errors = [res.message, ...res.payload].join('\n')

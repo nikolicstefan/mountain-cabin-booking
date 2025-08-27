@@ -6,9 +6,9 @@ import multer from 'multer'
 import sharp from 'sharp'
 import path from 'path'
 import { unlink } from 'fs/promises'
-import UserModel from '../models/user'
 import { ServerResponse } from '../../../shared/types/server-response'
 import { CurrentUser } from '../../../shared/types/current-user'
+import UserModel from '../models/user'
 
 const uploadsDir = path.join(process.cwd(), "uploads")
 const defaultImageName = "IMG-default.png"

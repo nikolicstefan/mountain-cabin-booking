@@ -29,7 +29,6 @@ export class Cabin {
   reservations: string[] = [] // mongoose.Types.ObjectId as string
   isBlocked: boolean = false
   blockedUntil: Date = new Date()
-  createdAt: Date = new Date()
 
   constructor(data?: Partial<Cabin>) {
     Object.assign(this, data)

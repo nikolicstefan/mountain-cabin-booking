@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CurrentUser } from '../../../../../shared/types/current-user';
-import { AuthService } from '../../services/auth/auth.service';
+import { CurrentUser } from '../../../../../../shared/types/current-user';
+import { AuthService } from '../../../services/auth/auth.service';
 import { RouterModule } from '@angular/router';
 
 @Component({

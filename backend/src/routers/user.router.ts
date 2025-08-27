@@ -3,6 +3,12 @@ import { UserController } from '../controllers/user.controller'
 
 const userRouter = express.Router()
 
+userRouter.route("/get-total-owners").get(
+    (req, res) => new UserController().getTotalOwners(req, res)
+)
 
+userRouter.route("/get-total-tourists").get(
+    (req, res) => new UserController().getTotalTourists(req, res)
+)
 
 export default userRouter

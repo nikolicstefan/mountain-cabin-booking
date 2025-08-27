@@ -14,7 +14,7 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<CurrentUser | null>(null)
   currentUser$ = this.currentUserSubject.asObservable()
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   register(formData: FormData) {
     const payload = formData

@@ -1,1 +1,65 @@
-<p>homepage works!</p>
+<div class="container my-5">
+  <h2 class="text-center mb-4">General Information</h2>
+  <div class="row g-4">
+    <!-- Total Cabins -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <i class="bi bi-house-door display-4 text-primary"></i>
+          <h5 class="card-title mt-3">Total Cabins</h5>
+          <p class="card-text fs-4">{{totalCabins}}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Total Owners -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <i class="bi bi-person-badge display-4 text-success"></i>
+          <h5 class="card-title mt-3">Total Owners</h5>
+          <p class="card-text fs-4">{{totalOwners}}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Total Tourists -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <i class="bi bi-people display-4 text-warning"></i>
+          <h5 class="card-title mt-3">Total Tourists</h5>
+          <p class="card-text fs-4">{{totalTourists}}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Total reservations in last 1 day -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <i class="bi bi-calendar-day display-4 text-info"></i>
+          <h5 class="card-title mt-3">Total Reservations in last 24h</h5>
+          <p class="card-text fs-4">{{totalReservationsIn1d}}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Total reservations in last 7 days -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <i class="bi bi-calendar-week display-4 text-danger"></i>
+          <h5 class="card-title mt-3">Total Reservations in last 7 days</h5>
+          <p class="card-text fs-4">{{totalReservationsIn7d}}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Total reservations in last 30 days -->
+    <div class="col-md-4">
+      <div class="card text-center shadow-sm h-100">
+        <div class="card-body">
+          <i class="bi bi-calendar-month display-4 text-secondary"></i>
+          <h5 class="card-title mt-3">Total Reservations in last 30 days</h5>
+          <p class="card-text fs-4">{{totalReservationsIn30d}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,19 +1,23 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth/auth.service';
+import { AuthService } from '../../../services/auth/auth.service';
 import { filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ ReactiveFormsModule, CommonModule ],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: './login.component.css',
 })
 export class LoginComponent implements OnInit {
-
   isAdmin: boolean = false
   loginForm!: FormGroup
 
@@ -27,22 +31,24 @@ export class LoginComponent implements OnInit {
     this.checkUrl()
 
     this.loginForm = this.formBuilder.group({
-      username: ['', Validators.required],
-      password: ['', Validators.required]
+      username: ["", Validators.required],
+      password: ["", Validators.required],
     })
 
-    this.authService.currentUser$.pipe(
-      filter(currentUser => currentUser !== null),
-      take(1)
-    ).subscribe((currentUser) => {
-      if (currentUser) {
-        this.router.navigate([""])
-      }
-    })
+    this.authService.currentUser$
+      .pipe(
+        filter((currentUser) => currentUser !== null),
+        take(1)
+      )
+      .subscribe((currentUser) => {
+        if (currentUser) {
+          this.router.navigate([""])
+        }
+      })
   }
 
   private checkUrl() {
-    if (this.router.url === "/login/admin") {
+    if (this.router.url === "/admin/login") {
       this.isAdmin = true
     } else {
       this.isAdmin = false
@@ -51,7 +57,7 @@ export class LoginComponent implements OnInit {
 
   isInvalid(controlName: string): boolean {
     const control = this.loginForm.get(controlName)
-    return control? control.touched && control.invalid : false
+    return control ? control.touched && control.invalid : false
   }
 
   clearPassword() {
@@ -72,9 +78,9 @@ export class LoginComponent implements OnInit {
             if (currentUser.type === "admin" && this.isAdmin === true) {
               this.router.navigate(["admin"])
             } else if (currentUser.type === "owner" && this.isAdmin === false) {
-              this.router.navigate(["owner"])
+              this.router.navigate(["owner/profile"])
             } else if (currentUser.type === "tourist" && this.isAdmin === false) {
-              this.router.navigate(["tourist"])
+              this.router.navigate(["tourist/profile"])
             } else {
               alert(res.message)
             }
@@ -86,9 +92,8 @@ export class LoginComponent implements OnInit {
         error: (err) => {
           console.error(err)
           this.clearPassword()
-        }
+        },
       })
     }
   }
-
 }

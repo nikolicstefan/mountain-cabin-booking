@@ -19,8 +19,7 @@ let Cabin = new Schema({
     images: [{ type: String }],
     reservations: [{ type: mongoose.Schema.Types.ObjectId, ref: "ReservationModel" }],
     isBlocked: { type: Boolean },
-    blockedUntil: { type: Date },
-    createdAt: { type: Date }
+    blockedUntil: { type: Date }
 })
 
 export default mongoose.model("CabinModel", Cabin, "cabins")

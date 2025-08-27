@@ -1,9 +1,22 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { ServerResponse } from '../../../../../shared/types/server-response';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  constructor() { }
+  url = "http://localhost:4000/user"
+
+  constructor(private http: HttpClient) { }
+
+  getTotalOwners() {
+    return this.http.get<ServerResponse<number>>(`${this.url}/get-total-owners`)
+  }
+
+  getTotalTourists() {
+    return this.http.get<ServerResponse<number>>(`${this.url}/get-total-tourists`)
+  }
+
 }
