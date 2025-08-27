@@ -14,6 +14,9 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<CurrentUser | null>(null)
   currentUser$ = this.currentUserSubject.asObservable()
 
+  private isCurrentUserLoadedSubject = new BehaviorSubject<boolean>(false)
+  isCurrentUserLoaded$ = this.isCurrentUserLoadedSubject.asObservable()
+
   constructor(private http: HttpClient) { }
 
   register(formData: FormData) {
@@ -30,7 +33,6 @@ export class AuthService {
         this.currentUserSubject.next(res.payload)
       } else {
         this.currentUserSubject.next(null)
-        // alert(res.message)
       }
     }))
   }
@@ -44,10 +46,11 @@ export class AuthService {
           this.currentUserSubject.next(res.payload)
         } else {
           this.currentUserSubject.next(null)
-          // alert(res.message)
         }
+        this.isCurrentUserLoadedSubject.next(true)
       }, error: (err) => {
         this.currentUserSubject.next(null)
+        this.isCurrentUserLoadedSubject.next(true)
       }
     })
   }
@@ -59,8 +62,6 @@ export class AuthService {
     }).pipe(tap((res) => {
       if (res.success) {
         this.currentUserSubject.next(null)
-      } else {
-        // alert(res.message)
       }
     }), catchError((err) => {
       console.error(err)
@@ -74,8 +75,6 @@ export class AuthService {
     }).pipe(tap((res) => {
       if (res.success) {
         this.currentUserSubject.next(null)
-      } else {
-        // alert(res.message)
       }
     }), catchError((err) => {
       console.error(err)

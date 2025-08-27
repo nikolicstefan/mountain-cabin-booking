@@ -23,14 +23,6 @@ export class ChangePasswordComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.authService.currentUser$.pipe(
-      take(1)
-    ).subscribe((currentUser) => {
-      if (!currentUser) {
-        this.router.navigate(["auth/login"])
-      }
-    })
-
     this.changePasswordForm = this.formBuilder.group({
       oldPassword: ["", Validators.required],
       newPassword: ["", [

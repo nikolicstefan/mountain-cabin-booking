@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import parsePhoneNumberFromString from 'libphonenumber-js';
 import { AuthService } from '../../../services/auth/auth.service';
-import { filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-register',
@@ -26,15 +25,6 @@ export class RegisterComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.authService.currentUser$.pipe(
-      filter(currentUser => currentUser !== null),
-      take(1)
-    ).subscribe((currentUser) => {
-      if (currentUser) {
-        this.router.navigate([""])
-      }
-    })
-
     this.registerForm = this.formBuilder.group({
       type: ["", [
         Validators.required,

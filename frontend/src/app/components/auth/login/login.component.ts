@@ -1,15 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth/auth.service';
-import { filter, take } from 'rxjs';
-
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -34,15 +27,6 @@ export class LoginComponent implements OnInit {
       username: ["", Validators.required],
       password: ["", Validators.required],
     })
-
-    this.authService.currentUser$.pipe(
-        filter((currentUser) => currentUser !== null),
-        take(1)
-      ).subscribe((currentUser) => {
-        if (currentUser) {
-          this.router.navigate([""])
-        }
-      })
   }
 
   private checkUrl() {
@@ -55,7 +39,7 @@ export class LoginComponent implements OnInit {
 
   isInvalid(controlName: string): boolean {
     const control = this.loginForm.get(controlName)
-    return control ? control.touched && control.invalid : false
+    return control? control.touched && control.invalid : false
   }
 
   clearPassword() {
@@ -90,7 +74,7 @@ export class LoginComponent implements OnInit {
         error: (err) => {
           console.error(err)
           this.clearPassword()
-        },
+        }
       })
     }
   }
