@@ -4,6 +4,9 @@ import mongoose from 'mongoose'
 import session from 'express-session'
 import { randomBytes } from 'crypto'
 import authRouter from './routers/auth.router'
+import userRouter from './routers/user.router'
+import cabinRouter from './routers/cabin.router'
+import reservationRouter from './routers/reservation.router'
 
 const app = express()
 
@@ -36,6 +39,9 @@ connection.once("open", () => {
 
 const router = express.Router()
 router.use("/auth", authRouter)
+router.use("/user", userRouter)
+router.use("/cabin", cabinRouter)
+router.use("/reservation", reservationRouter)
 
 app.use("/uploads", express.static("uploads"))
 app.use("/", router)
