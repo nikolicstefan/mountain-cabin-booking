@@ -9,7 +9,7 @@ import { ServerResponse } from '../../../shared/types/server-response'
 import { CurrentUser } from '../../../shared/types/current-user'
 import UserModel from '../models/user'
 
-const uploadsDir = path.join(process.cwd(), "uploads")
+const uploadsDir = path.join(process.cwd(), "uploads/users")
 const defaultImageName = "IMG-default.png"
 
 const storage = multer.diskStorage({
