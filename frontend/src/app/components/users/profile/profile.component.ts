@@ -1,26 +1,43 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../../services/auth/auth.service';
 import { UserService } from '../../../services/user/user.service';
 import { User } from '../../../../../../shared/models/user';
+import { validatorPhoneNumberRS } from '../../../validators/phone-number-rs.validator';
+import { utilIsInvalid, utilSelectImage } from '../../../utils/auth.utils';
+import { SelectedFile } from '../../../../../../shared/types/selected-file';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule],
+  imports: [ ReactiveFormsModule, CommonModule ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
 export class ProfileComponent implements OnInit {
 
   user: User = new User()
+  isUpdateProfile: boolean = false
+  updateUserForm!: FormGroup
+  selectedImage: SelectedFile = {
+    file: null
+  }
 
   constructor(
+    private formBuilder: FormBuilder,
+    private authService: AuthService,
     private userService: UserService,
     private router: Router
   ) { }
 
   ngOnInit(): void {
+    this.getUser()
+    this.clearUpdateProfile()
+  }
+
+  private getUser() {
     this.userService.getUser().subscribe({
       next: (res) => {
         if (res.success && res.payload) {
@@ -33,8 +50,79 @@ export class ProfileComponent implements OnInit {
     })
   }
 
+  private clearUpdateProfile() {
+    this.updateUserForm = this.formBuilder.group({
+      firstName: [""],
+      lastName: [""],
+      address: [""],
+      phone: ["", validatorPhoneNumberRS],
+      email: ["", Validators.email],
+      image: [null],
+      creditCard: ["", Validators.pattern(
+        "^(300|301|302|303)\\d{12}$|" +
+        "^(36|38)\\d{13}$|" +
+        "^(51|52|53|54|55)\\d{14}$|" +
+        "^(4539|4556|4916|4532|4929|4485|4716)\\d{12}$"
+      )]
+    })
+
+    this.selectedImage = {
+      file: null
+    }
+  }
+
+  isInvalid(controlName: string): boolean {
+    return utilIsInvalid(this.updateUserForm, controlName)
+  }
+
+  selectImage(event: any) {
+    utilSelectImage(event, this.selectedImage)
+  }
+
   changePassword() {
     this.router.navigate(["auth/change-password"])
+  }
+
+  updateProfile() {
+    this.clearUpdateProfile()
+    this.isUpdateProfile = true
+  }
+
+  showProfile() {
+    this.getUser()
+    this.clearUpdateProfile()
+    this.isUpdateProfile = false
+  }
+
+  updateUser() {
+    const formData = new FormData()
+    const user = new User(this.updateUserForm.value)
+    user.image = this.selectedImage.file? "selected" : ""
+
+    formData.append("user", JSON.stringify(user))
+
+    if (this.selectedImage.file) {
+      formData.append("image", this.selectedImage.file, this.selectedImage.file.name)
+    }
+
+    this.authService.updateUser(formData).subscribe({
+      next: (res) => {
+        if (res.success) {
+          alert(res.message)
+          this.getUser()
+          this.clearUpdateProfile()
+          this.isUpdateProfile = false
+        } else if (res.payload) {
+          let errors = [res.message, ...res.payload].join('\n')
+          alert(errors)
+        } else {
+          alert(res.message)
+        }
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
   }
 
 }

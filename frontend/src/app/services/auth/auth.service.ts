@@ -55,6 +55,13 @@ export class AuthService {
     })
   }
 
+  updateUser(formData: FormData) {
+    const payload = formData
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/update-user`, payload, {
+      withCredentials: true
+    })
+  }
+
   changePassword(oldPassword: string, newPassword: string, newPasswordConfirmation: string) {
     const payload = { oldPassword, newPassword, newPasswordConfirmation }
     return this.http.post<ServerResponse<string[]>>(`${this.url}/change-password`, payload, {

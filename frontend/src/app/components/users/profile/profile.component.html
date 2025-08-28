@@ -1,6 +1,7 @@
-<div class="container my-4">
+<!-- Show Profile -->
+<div class="container my-4" *ngIf="!isUpdateProfile">
   <div class="row justify-content-center">
-    <div class="col-md-4 col-lg-4">
+    <div class="col-md-6 col-lg-4">
       <div class="card shadow-sm">
         <div class="card-header text-center bg-primary text-white">
           <h3>Profile</h3>
@@ -40,7 +41,7 @@
           </ul>
           <div class="mt-4 d-flex justify-content-center gap-2">
             <!-- Update Profile Button -->
-            <button class="btn btn-primary">
+            <button class="btn btn-primary" (click)="updateProfile()">
               <i class="bi bi-pencil-square me-2"></i>Update Profile
             </button>
             <!-- Change Password Button -->
@@ -53,3 +54,79 @@
     </div>
   </div>
 </div>
+<!-- Update Profile -->
+<div class="container d-flex justify-content-center mt-3" *ngIf="isUpdateProfile">
+  <div class="form-wrapper p-4 shadow rounded">
+    <h2 class="text-center mb-4">Update Profile</h2>
+    <form [formGroup]="updateUserForm" (ngSubmit)="updateUser()">
+      <!-- First Name -->
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="firstName" class="form-label">
+            <i class="bi bi-person-vcard me-2"></i>First Name
+          </label>
+          <input type="text" id="firstName" formControlName="firstName"
+                 [ngClass]="{'is-invalid': isInvalid('firstName')}" class="form-control" required>
+        </div>
+        <!-- Last Name -->
+        <div class="col-md-6 mb-3">
+          <label for="lastName" class="form-label">
+            <i class="bi bi-person-vcard-fill me-2"></i>Last Name
+          </label>
+          <input type="text" id="lastName" formControlName="lastName"
+                 [ngClass]="{'is-invalid': isInvalid('lastName')}" class="form-control" required>
+        </div>
+      </div>
+      <!-- Address -->
+      <div class="mb-3">
+        <label for="address" class="form-label">
+          <i class="bi bi-geo-alt me-2"></i>Address
+        </label>
+        <input type="text" id="address" formControlName="address"
+               [ngClass]="{'is-invalid': isInvalid('address')}" class="form-control" required>
+      </div>
+      <!-- Phone -->
+      <div class="mb-3">
+        <label for="phone" class="form-label">
+          <i class="bi bi-telephone me-2"></i>Phone
+        </label>
+        <input type="tel" id="phone" formControlName="phone"
+               [ngClass]="{'is-invalid': isInvalid('phone')}" class="form-control" required>
+      </div>
+      <!-- Email -->
+      <div class="mb-3">
+        <label for="email" class="form-label">
+          <i class="bi bi-envelope-at me-2"></i>Email
+        </label>
+        <input type="email" id="email" formControlName="email"
+               [ngClass]="{'is-invalid': isInvalid('email')}" class="form-control" required>
+      </div>
+      <!-- Image -->
+      <div class="mb-3">
+        <label for="image" class="form-label">
+          <i class="bi bi-image me-2"></i>Image
+        </label>
+        <input type="file" id="image" formControlName="image" class="form-control" (change)="selectImage($event)">
+      </div>
+      <!-- Credit Card -->
+      <div class="mb-3">
+        <label for="creditCard" class="form-label">
+          <i class="bi bi-credit-card me-2"></i>Credit Card
+        </label>
+        <input type="number" id="creditCard" formControlName="creditCard"
+               [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control" required>
+      </div>
+      <div class="mb-3 d-grid gap-2">
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-arrow-repeat me-2"></i>Update Profile
+        </button>
+        <!-- Show Profile Button -->
+        <button type="button" class="btn btn-primary w-100" (click)="showProfile()">
+          <i class="bi bi-person-circle me-2"></i>Show Profile
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

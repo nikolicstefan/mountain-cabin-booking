@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { AuthService } from '../../../services/auth/auth.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { filter, take } from 'rxjs';
+import { AuthService } from '../../../services/auth/auth.service';
+import { validatorPasswordsMatch } from '../../../validators/passwords-match.validator';
+import { utilIsInvalid } from '../../../utils/auth.utils';
 
 @Component({
   selector: 'app-change-password',
@@ -38,46 +39,13 @@ export class ChangePasswordComponent implements OnInit {
       newPasswordConfirmation: ["", Validators.required]
     }, {
       validators: [
-        this.validatorPasswordsMatch
+        validatorPasswordsMatch("newPassword", "newPasswordConfirmation")
       ]
     })
   }
 
-  private validatorPasswordsMatch(registerFormControl: AbstractControl): ValidationErrors | null {
-    const newPasswordControl = registerFormControl.get("newPassword")
-    const newPasswordConfirmationControl = registerFormControl.get("newPasswordConfirmation")
-    if (!newPasswordControl || !newPasswordConfirmationControl) return null
-
-    const newPassword = newPasswordControl.value
-    const newPasswordConfirmation = newPasswordConfirmationControl.value
-    if (!newPassword || !newPasswordConfirmation) return null
-
-    if (newPassword !== newPasswordConfirmation) {
-      newPasswordConfirmationControl.setErrors({
-        passwordsMatch: true
-      })
-      return {
-        passwordsMatch: true
-      }
-    } else {
-      if (newPasswordConfirmationControl.hasError("passwordsMatch")) {
-        const errors = newPasswordConfirmationControl.errors
-        if (errors) {
-          delete errors["passwordsMatch"]
-          if (Object.keys(errors).length === 0) {
-            newPasswordConfirmationControl.setErrors(null)
-          } else {
-            newPasswordConfirmationControl.setErrors(errors)
-          }
-        }
-      }
-      return null
-    }
-  }
-
   isInvalid(controlName: string): boolean {
-    const control = this.changePasswordForm.get(controlName)
-    return control? control.touched && control.invalid : false
+    return utilIsInvalid(this.changePasswordForm, controlName)
   }
 
   clearPasswords() {

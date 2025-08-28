@@ -3,6 +3,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth/auth.service';
+import { utilIsInvalid } from '../../../utils/auth.utils';
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -11,6 +13,7 @@ import { AuthService } from '../../../services/auth/auth.service';
   styleUrl: './login.component.css',
 })
 export class LoginComponent implements OnInit {
+
   isAdmin: boolean = false
   loginForm!: FormGroup
 
@@ -38,8 +41,7 @@ export class LoginComponent implements OnInit {
   }
 
   isInvalid(controlName: string): boolean {
-    const control = this.loginForm.get(controlName)
-    return control? control.touched && control.invalid : false
+    return utilIsInvalid(this.loginForm, controlName)
   }
 
   clearPassword() {
@@ -78,4 +80,5 @@ export class LoginComponent implements OnInit {
       })
     }
   }
+
 }

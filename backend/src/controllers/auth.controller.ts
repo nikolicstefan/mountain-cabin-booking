@@ -41,6 +41,9 @@ export class AuthController {
         multerInstance.single("image")(req, res, async (err) => {
             if (err) {
                 console.error(err)
+                if (req.file) {
+                    await unlink(req.file.path).catch(() => {})
+                }
                 req.body.multerError = "File upload error."
             } else if (!req.file) {
                 req.body.multerError = "No file uploaded."
@@ -53,6 +56,9 @@ export class AuthController {
                     }
                 } catch (err) {
                     console.error(err)
+                    if (req.file) {
+                        await unlink(req.file.path).catch(() => {})
+                    }
                     req.body.multerError = "Internal server error."
                 }
             }
@@ -62,6 +68,9 @@ export class AuthController {
                 next()
             } catch (err) {
                 console.error(err)
+                if (req.file) {
+                    await unlink(req.file.path).catch(() => {})
+                }
                 return res.json({
                     message: "Internal server error.",
                     success: false
@@ -114,7 +123,7 @@ export class AuthController {
     ]
 
     registerHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
-        let newUser = req.body.user
+        let newUser = { ...req.body.user }
         let errors: string[] = []
 
         const validationErrors = validationResult(req)
@@ -243,6 +252,94 @@ export class AuthController {
         }
     }
 
+    updateUserValidators = [
+        body("user.phone").optional({
+            checkFalsy: true
+        })
+        .isMobilePhone("sr-RS", {
+            strictMode: false
+        }).withMessage("Contact phone number must be valid for Serbia."),
+
+        body("user.email").optional({
+            checkFalsy: true
+        })
+        .isEmail().withMessage("Email address must be valid."),
+
+        body("user.creditCard").optional({
+            checkFalsy: true
+        })
+        .matches(
+            /^(300|301|302|303)\d{12}$|^(36|38)\d{13}$|^(51|52|53|54|55)\d{14}$|^(4539|4556|4916|4532|4929|4485|4716)\d{12}$/
+        ).withMessage("Credit card number must be valid.")
+    ]
+
+    updateUserHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        let newUser = { ...req.body.user }
+        let errors: string[] = []
+
+        const validationErrors = validationResult(req)
+        if (!validationErrors.isEmpty()) {
+            errors = validationErrors.array().map(error => error.msg)
+        }
+
+        if (req.body.multerError && newUser.image === "selected") {
+            errors.push(req.body.multerError)
+        }
+
+        if (errors.length > 0) {
+            return res.json({
+                payload: errors,
+                message: "Registration unsuccessful.",
+                success: false
+            })
+        }
+        
+        if (currentUser) {
+            try {
+                const user = await UserModel.findById(currentUser._id)
+
+                if (user) {
+                    for (const key in newUser) {
+                        if (newUser[key] === "" || newUser[key] === null || newUser[key] === undefined) {
+                            delete newUser[key]
+                        }
+                    }
+
+                    if (req.file && newUser.image === "selected") {
+                        newUser.image = req.file.filename
+                    }
+
+                    Object.assign(user, newUser)
+                    await user.save()
+
+                    return res.json({
+                        message: "User update successful.",
+                        success: true
+                    })
+                } else {
+                    return res.json({
+                        message: "Internal server error.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    updateUser = [this.multipartFormDataParser,this.updateUserValidators, this.updateUserHandler]
+
     changePasswordValidators = [
         body("newPassword").notEmpty().withMessage("New password is required.")
         .custom((value, { req }) => {
@@ -260,9 +357,11 @@ export class AuthController {
     ]
 
     changePasswordHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        const { oldPassword, newPassword } = req.body
+        const validationErrors = validationResult(req)
         let errors: string[] = []
 
-        const validationErrors = validationResult(req)
         if (!validationErrors.isEmpty()) {
             errors = validationErrors.array().map(error => error.msg)
         }
@@ -274,9 +373,6 @@ export class AuthController {
                 success: false
             })
         }
-
-        const currentUser = req.session.user
-        const { oldPassword, newPassword } = req.body
         
         if (currentUser) {
             try {
