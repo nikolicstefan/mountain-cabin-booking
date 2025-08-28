@@ -17,7 +17,6 @@ let Cabin = new Schema({
         longitude: { type: Number }
     },
     images: [{ type: String }],
-    reservations: [{ type: mongoose.Schema.Types.ObjectId, ref: "ReservationModel" }],
     isBlocked: { type: Boolean },
     blockedUntil: { type: Date }
 })

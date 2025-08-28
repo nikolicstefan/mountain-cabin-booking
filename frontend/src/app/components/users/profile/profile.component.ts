@@ -33,11 +33,11 @@ export class ProfileComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.getUser()
+    this.loadUser()
     this.clearUpdateProfile()
   }
 
-  private getUser() {
+  private loadUser() {
     this.userService.getUser().subscribe({
       next: (res) => {
         if (res.success && res.payload) {
@@ -89,7 +89,7 @@ export class ProfileComponent implements OnInit {
   }
 
   showProfile() {
-    this.getUser()
+    this.loadUser()
     this.clearUpdateProfile()
     this.isUpdateProfile = false
   }
@@ -109,7 +109,7 @@ export class ProfileComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           alert(res.message)
-          this.getUser()
+          this.loadUser()
           this.clearUpdateProfile()
           this.isUpdateProfile = false
         } else if (res.payload) {

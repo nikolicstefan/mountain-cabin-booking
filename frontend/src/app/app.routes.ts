@@ -1,18 +1,20 @@
 import { Routes } from '@angular/router';
+import { guestGuard } from './guards/guest/guest.guard';
+import { userGuard } from './guards/user/user.guard';
+import { adminGuard } from './guards/admin/admin.guard';
+import { touristGuard } from './guards/tourist/tourist.guard';
+import { ownerGuard } from './guards/owner/owner.guard';
 import { HomepageComponent } from './components/homepage/homepage.component';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import { ChangePasswordComponent } from './components/auth/change-password/change-password.component';
 import { ProfileComponent } from './components/users/profile/profile.component';
 import { AdminComponent } from './components/users/admin/admin.component';
-import { guestGuard } from './guards/guest/guest.guard';
-import { userGuard } from './guards/user/user.guard';
-import { adminGuard } from './guards/admin/admin.guard';
-import { touristGuard } from './guards/tourist/tourist.guard';
-import { ownerGuard } from './guards/owner/owner.guard';
+import { CabinsComponent } from './components/users/cabins/cabins.component';
 
 export const routes: Routes = [
   { path: "", component: HomepageComponent },
+  { path: "cabins", component: CabinsComponent, canActivate: [guestGuard] },
 
   { path: "auth/register", component: RegisterComponent, canActivate: [guestGuard] },
   { path: "auth/login", component: LoginComponent, canActivate: [guestGuard] },
@@ -20,6 +22,7 @@ export const routes: Routes = [
   { path: "auth/change-password", component: ChangePasswordComponent, canActivate: [userGuard] },
 
   { path: "tourist/profile", component: ProfileComponent, canActivate: [touristGuard] },
+  { path: "tourist/cabins", component: CabinsComponent, canActivate: [touristGuard] },
 
   { path: "owner/profile", component: ProfileComponent, canActivate: [ownerGuard] },
 

@@ -7,4 +7,8 @@ cabinRouter.route("/get-total-cabins").get(
     (req, res) => new CabinController().getTotalCabins(req, res)
 )
 
+cabinRouter.route("/get-all-cabins").get(
+    (req, res) => new CabinController().getAllCabins(req, res)
+)
+
 export default cabinRouter

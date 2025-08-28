@@ -26,9 +26,9 @@ export class Cabin {
     longitude: 0
   }
   images: string[] = []
-  reservations: string[] = [] // mongoose.Types.ObjectId as string
   isBlocked: boolean = false
   blockedUntil: Date = new Date()
+  avgRating?: number = 0
 
   constructor(data?: Partial<Cabin>) {
     Object.assign(this, data)
