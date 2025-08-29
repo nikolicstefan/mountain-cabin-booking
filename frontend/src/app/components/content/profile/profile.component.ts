@@ -96,34 +96,39 @@ export class ProfileComponent implements OnInit {
   }
 
   updateUser() {
-    const formData = new FormData()
-    const user = new User(this.updateUserForm.value)
-    user.image = this.selectedImage.file? "selected" : ""
+    if (this.updateUserForm.invalid) {
+      this.updateUserForm.markAllAsTouched()
+      return
+    } else {
+      const formData = new FormData()
+      const user = new User(this.updateUserForm.value)
+      user.image = this.selectedImage.file? "selected" : ""
 
-    formData.append("user", JSON.stringify(user))
+      formData.append("user", JSON.stringify(user))
 
-    if (this.selectedImage.file) {
-      formData.append("image", this.selectedImage.file, this.selectedImage.file.name)
-    }
-
-    this.authService.updateUser(formData).subscribe({
-      next: (res) => {
-        if (res.success) {
-          alert(res.message)
-          this.loadUser()
-          this.clearUpdateProfile()
-          this.isUpdateProfile = false
-        } else if (res.payload) {
-          let errors = [res.message, ...res.payload].join('\n')
-          alert(errors)
-        } else {
-          alert(res.message)
-        }
-      },
-      error: (err) => {
-        console.error(err)
+      if (this.selectedImage.file) {
+        formData.append("image", this.selectedImage.file, this.selectedImage.file.name)
       }
-    })
+
+      this.authService.updateUser(formData).subscribe({
+        next: (res) => {
+          if (res.success) {
+            alert(res.message)
+            this.loadUser()
+            this.clearUpdateProfile()
+            this.isUpdateProfile = false
+          } else if (res.payload) {
+            let errors = [res.message, ...res.payload].join('\n')
+            alert(errors)
+          } else {
+            alert(res.message)
+          }
+        },
+        error: (err) => {
+          console.error(err)
+        }
+      })
+    }
   }
 
 }

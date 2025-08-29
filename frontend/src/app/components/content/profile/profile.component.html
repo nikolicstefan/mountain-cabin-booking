@@ -67,7 +67,7 @@
             <i class="bi bi-person-vcard me-2"></i>First Name
           </label>
           <input type="text" id="firstName" formControlName="firstName"
-                 [ngClass]="{'is-invalid': isInvalid('firstName')}" class="form-control" required>
+                 [ngClass]="{'is-invalid': isInvalid('firstName')}" class="form-control">
         </div>
         <!-- Last Name -->
         <div class="col-md-6 mb-3">
@@ -75,7 +75,7 @@
             <i class="bi bi-person-vcard-fill me-2"></i>Last Name
           </label>
           <input type="text" id="lastName" formControlName="lastName"
-                 [ngClass]="{'is-invalid': isInvalid('lastName')}" class="form-control" required>
+                 [ngClass]="{'is-invalid': isInvalid('lastName')}" class="form-control">
         </div>
       </div>
       <!-- Address -->
@@ -84,7 +84,7 @@
           <i class="bi bi-geo-alt me-2"></i>Address
         </label>
         <input type="text" id="address" formControlName="address"
-               [ngClass]="{'is-invalid': isInvalid('address')}" class="form-control" required>
+               [ngClass]="{'is-invalid': isInvalid('address')}" class="form-control">
       </div>
       <!-- Phone -->
       <div class="mb-3">
@@ -92,7 +92,7 @@
           <i class="bi bi-telephone me-2"></i>Phone
         </label>
         <input type="tel" id="phone" formControlName="phone"
-               [ngClass]="{'is-invalid': isInvalid('phone')}" class="form-control" required>
+               [ngClass]="{'is-invalid': isInvalid('phone')}" class="form-control">
       </div>
       <!-- Email -->
       <div class="mb-3">
@@ -100,7 +100,7 @@
           <i class="bi bi-envelope-at me-2"></i>Email
         </label>
         <input type="email" id="email" formControlName="email"
-               [ngClass]="{'is-invalid': isInvalid('email')}" class="form-control" required>
+               [ngClass]="{'is-invalid': isInvalid('email')}" class="form-control">
       </div>
       <!-- Image -->
       <div class="mb-3">
@@ -115,7 +115,7 @@
           <i class="bi bi-credit-card me-2"></i>Credit Card
         </label>
         <input type="number" id="creditCard" formControlName="creditCard"
-               [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control" required>
+               [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control">
       </div>
       <div class="mb-3 d-grid gap-2">
         <!-- Submit Button -->

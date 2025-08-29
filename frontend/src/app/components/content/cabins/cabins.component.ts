@@ -236,7 +236,6 @@ export class CabinsComponent implements OnInit {
   addCabin() {
     if (this.addNewCabinForm.invalid) {
       this.addNewCabinForm.markAllAsTouched()
-      // something else?
       return
     } else {
       const formData = new FormData()
@@ -248,9 +247,6 @@ export class CabinsComponent implements OnInit {
       }
       cabin.coordinates = this.selectedCoordinates
       cabin.images = this.selectedImages.files? ["selected"] : []
-      console.log(cabin.images)
-      console.log(cabin.images[0])
-      console.log(this.selectedImages.files)
 
       formData.append("cabin", JSON.stringify(cabin))
 
