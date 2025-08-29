@@ -1,5 +1,6 @@
 import { FormGroup } from '@angular/forms'
 import { SelectedFile } from '../../../../shared/types/selected-file'
+import { SelectedFiles } from '../../../../shared/types/selected-files'
 
 export function utilIsInvalid(form: FormGroup, controlName: string): boolean {
   const control = form.get(controlName)
@@ -10,22 +11,16 @@ function utilClearEvent(event: any) {
   event.target.value = ""
 }
 
-export async function utilSelectImage(event: any, selectedImage: SelectedFile) {
-  selectedImage.file = null
-
-  const file = event.target.files[0]
-  if (!file) {
-    utilClearEvent(event)
-    return
-  }
-
+function utilImageAllowedTypesValidator(file: File) {
   const allowedTypes = ["image/jpeg", "image/png"]
   if (!allowedTypes.includes(file.type)) {
     alert("Only JPG and PNG formats are allowed.")
-    utilClearEvent(event)
-    return
+    return false
   }
+  return true
+}
 
+async function utilImageDimensionsValidator(file: File, event: any, selectedImage: SelectedFile) {
   const img = new Image()
   img.onload = () => {
     const width = img.width
@@ -45,4 +40,40 @@ export async function utilSelectImage(event: any, selectedImage: SelectedFile) {
   }
 
   fileReader.readAsDataURL(file)
+}
+
+export async function utilSelectSingleImage(event: any, selectedImage: SelectedFile) {
+  selectedImage.file = null
+
+  const file = event.target.files[0]
+  if (!file) {
+    utilClearEvent(event)
+    return
+  }
+
+  if (!utilImageAllowedTypesValidator(file)) {
+    utilClearEvent(event)
+    return
+  }
+
+  await utilImageDimensionsValidator(file, event, selectedImage)
+}
+
+export async function utilSelectMultipleImages(event: any, selectedImages: SelectedFiles) {
+  selectedImages.files = null
+
+  const files = event.target.files
+  if (!files || files.length === 0) {
+    utilClearEvent(event)
+    return
+  }
+
+  for (const file of files) {
+    if (!utilImageAllowedTypesValidator(file)) {
+      utilClearEvent(event)
+      return
+    }
+  }
+
+  selectedImages.files = Array.from(files)
 }

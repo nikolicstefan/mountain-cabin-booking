@@ -7,7 +7,7 @@ import { validatorAllowedValues } from '../../../validators/allowed-values.valid
 import { validatorPhoneNumberRS } from '../../../validators/phone-number-rs.validator';
 import { validatorPasswordsMatch } from '../../../validators/passwords-match.validator';
 import { validatorImageTouristType } from '../../../validators/image-tourist-type.validator';
-import { utilIsInvalid, utilSelectImage } from '../../../utils/auth.utils';
+import { utilIsInvalid, utilSelectSingleImage } from '../../../utils/auth.utils';
 import { SelectedFile } from '../../../../../../shared/types/selected-file';
 
 @Component({
@@ -25,9 +25,9 @@ export class RegisterComponent implements OnInit {
   }
 
   constructor(
-    private formBuilder: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private formBuilder: FormBuilder
   ) { }
 
   ngOnInit(): void {
@@ -96,7 +96,7 @@ export class RegisterComponent implements OnInit {
   }
 
   selectImage(event: any) {
-    utilSelectImage(event, this.selectedImage)
+    utilSelectSingleImage(event, this.selectedImage)
   }
 
   register() {
@@ -107,7 +107,7 @@ export class RegisterComponent implements OnInit {
     } else {
       const formData = new FormData()
       const { passwordConfirmation, ...user } = this.registerForm.value
-      user.image = this.selectedImage? "selected" : ""
+      user.image = this.selectedImage.file? "selected" : ""
 
       formData.append("user", JSON.stringify(user))
       formData.append("passwordConfirmation", passwordConfirmation)

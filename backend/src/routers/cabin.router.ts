@@ -11,4 +11,12 @@ cabinRouter.route("/get-all-cabins").get(
     (req, res) => new CabinController().getAllCabins(req, res)
 )
 
+cabinRouter.route("/get-my-cabins").get(
+    (req, res) => new CabinController().getMyCabins(req, res)
+)
+
+cabinRouter.route("/add-cabin").post(
+    ...new CabinController().addCabin
+)
+
 export default cabinRouter

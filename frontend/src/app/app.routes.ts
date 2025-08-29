@@ -8,9 +8,9 @@ import { HomepageComponent } from './components/homepage/homepage.component';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import { ChangePasswordComponent } from './components/auth/change-password/change-password.component';
-import { ProfileComponent } from './components/users/profile/profile.component';
-import { AdminComponent } from './components/users/admin/admin.component';
-import { CabinsComponent } from './components/users/cabins/cabins.component';
+import { ProfileComponent } from './components/content/profile/profile.component';
+import { AdminComponent } from './components/content/admin/admin.component';
+import { CabinsComponent } from './components/content/cabins/cabins.component';
 
 export const routes: Routes = [
   { path: "", component: HomepageComponent },
@@ -25,6 +25,7 @@ export const routes: Routes = [
   { path: "tourist/cabins", component: CabinsComponent, canActivate: [touristGuard] },
 
   { path: "owner/profile", component: ProfileComponent, canActivate: [ownerGuard] },
+  { path: "owner/cabins", component: CabinsComponent, canActivate: [ownerGuard] },
 
   { path: "admin", component: AdminComponent, canActivate: [adminGuard] },
 

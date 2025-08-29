@@ -1,13 +1,13 @@
 import { Reservation } from "./reservation"
 
 export interface Price {
-  summer: number
-  winter: number
+  summer: number | null
+  winter: number | null
 }
 
 export interface Coordinates {
-  latitude: number
-  longitude: number
+  latitude: number | null
+  longitude: number | null
 }
 
 export class Cabin {
@@ -17,18 +17,18 @@ export class Cabin {
   location: string = ""
   services: string = ""
   price: Price = {
-    summer: 0,
-    winter: 0
+    summer: null,
+    winter: null
   }
   phone: string = ""
   coordinates: Coordinates = {
-    latitude: 0,
-    longitude: 0
+    latitude: null,
+    longitude: null
   }
   images: string[] = []
   isBlocked: boolean = false
-  blockedUntil: Date = new Date()
-  avgRating?: number = 0
+  blockedUntil: Date | null = null
+  avgRating?: number | null = null
 
   constructor(data?: Partial<Cabin>) {
     Object.assign(this, data)

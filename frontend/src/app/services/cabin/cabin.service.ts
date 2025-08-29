@@ -20,4 +20,17 @@ export class CabinService {
     return this.http.get<ServerResponse<Cabin[]>>(`${this.url}/get-all-cabins`)
   }
 
+  getMyCabins() {
+    return this.http.get<ServerResponse<Cabin[]>>(`${this.url}/get-my-cabins`, {
+      withCredentials: true
+    })
+  }
+
+  addCabin(formData: FormData) {
+    const payload = formData
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/add-cabin`, payload, {
+      withCredentials: true
+    })
+  }
+
 }

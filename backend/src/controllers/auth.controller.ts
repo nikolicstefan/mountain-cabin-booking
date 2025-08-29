@@ -5,9 +5,10 @@ import multer from 'multer'
 import sharp from 'sharp'
 import path from 'path'
 import { unlink } from 'fs/promises'
+import UserModel from '../models/user'
+import { User } from '../../../shared/models/user'
 import { ServerResponse } from '../../../shared/types/server-response'
 import { CurrentUser } from '../../../shared/types/current-user'
-import UserModel from '../models/user'
 
 const uploadsDir = path.join(process.cwd(), "uploads/users")
 const defaultImageName = "IMG-default.png"
@@ -123,7 +124,7 @@ export class AuthController {
     ]
 
     registerHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
-        let newUser = { ...req.body.user }
+        let newUser: User = { ...req.body.user }
         let errors: string[] = []
 
         const validationErrors = validationResult(req)

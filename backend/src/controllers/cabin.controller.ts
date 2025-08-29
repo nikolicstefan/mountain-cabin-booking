@@ -1,7 +1,49 @@
 import express from 'express'
-import { ServerResponse } from '../../../shared/types/server-response'
+import { body, validationResult } from 'express-validator'
+import mongoose from 'mongoose'
+import multer from 'multer'
+import path from 'path'
+import { mkdir, unlink } from 'fs/promises'
 import CabinModel from '../models/cabin'
 import { Cabin } from '../../../shared/models/cabin'
+import { ServerResponse } from '../../../shared/types/server-response'
+
+const uploadsDir = path.join(process.cwd(), "uploads/cabins")
+
+const storage = multer.diskStorage({
+    destination: async (req, file, cb) => {
+        try {
+            let ownerId = req.session.user?._id
+            if (!ownerId) {
+                return cb(new Error("Owner not logged in."), "")
+            }
+            const dir = path.join(uploadsDir, ownerId)
+            await mkdir(dir, {
+                recursive: true
+            })
+            cb(null, dir)
+        } catch (err) {
+            cb(err as any, "")
+        }
+    },
+    filename: (req, file, cb) => {
+        const extension = path.extname(file.originalname)
+        const filename = `IMG-${Date.now()}${extension}`
+        cb(null, filename)
+    }
+})
+
+const multerInstance = multer({
+    storage: storage,
+    fileFilter: (req, file, cb) => {
+        const allowedMimeTypes = ["image/jpeg", "image/png"]
+        if (allowedMimeTypes.includes(file.mimetype)) {
+            return cb(null, true)
+        } else {
+            return cb(null, false)
+        }
+    }
+})
 
 export class CabinController {
 
@@ -38,12 +80,12 @@ export class CabinController {
                 }
             }, {
                 $project: {
+                    _id: 1,
                     name: 1,
                     location: 1,
                     avgRating: 1
                 }
             }])
-
             return res.json({
                 payload: cabins,
                 success: true
@@ -56,5 +98,165 @@ export class CabinController {
             })
         }
     }
+
+    getMyCabins = async (req: express.Request, res: express.Response<ServerResponse<Cabin[]>>) => {
+        const owner = req.session.user
+        if (owner) {
+            try {
+                const cabins = await CabinModel.aggregate([{
+                    $match: {
+                        owner: new mongoose.Types.ObjectId(owner._id)
+                    }
+                }, {
+                    $lookup: {
+                        from: "reservations",
+                        localField: "_id",
+                        foreignField: "cabin",
+                        as: "reservations"
+                    }
+                }, {
+                    $addFields: {
+                        avgRating: {
+                            $avg: "$reservations.review.rating"
+                        }
+                    }
+                }, {
+                    $project: {
+                        _id: 1,
+                        name: 1,
+                        location: 1,
+                        avgRating: 1
+                    }
+                }])
+                return res.json({
+                    payload: cabins,
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Owner not logged in.",
+                success: false
+            })
+        }
+    }
+
+    multipartFormDataParser = (req: express.Request, res: express.Response<ServerResponse<null>>, next: express.NextFunction) => {
+        multerInstance.array("images", 10)(req, res, async (err) => {
+            if (err) {
+                console.error(err)
+                if (req.files && (req.files as Express.Multer.File[]).length) {
+                    for (const file of req.files as Express.Multer.File[]) {
+                        await unlink(file.path).catch(() => {})
+                    }
+                }
+                req.body.multerError = "Files upload error."
+            } else if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
+                req.body.multerError = "No files uploaded."
+            }
+            try {
+                req.body.cabin = JSON.parse(req.body.cabin)
+                next()
+            } catch (err) {
+                console.error(err)
+                if (req.files && (req.files as Express.Multer.File[]).length) {
+                    for (const file of req.files as Express.Multer.File[]) {
+                        await unlink(file.path).catch(() => {})
+                    }
+                }
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        })
+    }
+
+    addCabinValidators = [
+        body("cabin.phone").optional({
+            checkFalsy: true
+        })
+        .isMobilePhone("sr-RS", {
+            strictMode: false
+        }).withMessage("Contact phone number must be valid for Serbia."),
+        
+        body("cabin.coordinates.latitude").optional({
+            nullable: true
+        })
+        .isFloat({
+            min: -90,
+            max: 90
+        }).withMessage("Latitude must be between -90 and 90 degrees."),
+        
+        body("cabin.coordinates.longitude").optional({
+            nullable: true
+        })
+        .isFloat({
+            min: -180,
+            max: 180
+        }).withMessage("Longitude must be between -180 and 180 degrees.")
+    ]
+
+    addCabinHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const owner = req.session.user
+        let newCabin: Cabin = { ...req.body.cabin }
+        let errors: string[] = []
+
+        const validationErrors = validationResult(req)
+        if (!validationErrors.isEmpty()) {
+            errors = validationErrors.array().map(error => error.msg)
+        }
+
+        if (req.body.multerError && newCabin.images[0] === "selected") {
+            errors.push(req.body.multerError)
+        }
+
+        if (errors.length > 0) {
+            return res.json({
+                payload: errors,
+                message: "Registration unsuccessful.",
+                success: false
+            })
+        }
+
+        if (owner) {
+            try {
+                newCabin.owner = owner._id
+
+                if (req.files && req.files.length && newCabin.images[0] === "selected") {
+                    newCabin.images.pop()
+                    for (const file of req.files as Express.Multer.File[]) {
+                        newCabin.images.push(file.filename)
+                    }
+                }
+
+                await new CabinModel(newCabin).save()
+
+                return res.json({
+                    message: "New cabin added successfully.",
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Owner not logged in.",
+                success: false
+            })
+        }
+    }
+
+    addCabin = [this.multipartFormDataParser, this.addCabinValidators, this.addCabinHandler]
 
 }

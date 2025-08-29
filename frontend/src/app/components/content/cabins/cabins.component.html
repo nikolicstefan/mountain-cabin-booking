@@ -1,0 +1,160 @@
+<!-- Show Cabins -->
+<div *ngIf="!isAddNewCabin" class="container my-4">
+  <!-- Search Fields -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <input type="text" class="form-control" placeholder="Search by name" [formControl]="searchName">
+    </div>
+    <div class="col-md-6">
+      <input type="text" class="form-control" placeholder="Search by location" [formControl]="searchLocation">
+    </div>
+  </div>
+  <!-- Table of Cabins -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th (click)="sort('name')" class="cursor-pointer">
+            Name
+            <i *ngIf="sortField === 'name'" class="bi"
+            [ngClass]="{'bi-arrow-up': sortOrder === 'asc', 'bi-arrow-down': sortOrder === 'desc'}"></i>
+          </th>
+          <th (click)="sort('location')" class="cursor-pointer">
+            Location
+            <i *ngIf="sortField === 'location'" class="bi"
+            [ngClass]="{'bi-arrow-up': sortOrder === 'asc', 'bi-arrow-down': sortOrder === 'desc'}"></i>
+          </th>
+          <ng-container *ngIf="currentUser$ | async as currentUser">
+            <th *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
+              Avg Rating
+            </th>
+          </ng-container>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cabin of cabins">
+          <td>
+            <ng-container *ngIf="currentUser$ | async as currentUser; else guestName">
+              <a *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'"
+              routerLink="/tourist/cabins">{{cabin.name}}</a>
+              <span *ngIf="currentUser.type !== 'tourist' && currentUser.type !== 'owner'">
+                {{cabin.name}}
+              </span>
+            </ng-container>
+            <ng-template #guestName>
+              {{cabin.name}}
+            </ng-template>
+          </td>
+          <td>{{cabin.location}}</td>
+          <ng-container *ngIf="currentUser$ | async as currentUser">
+            <td *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
+              <ng-container *ngIf="cabin.avgRating !== null; else noAvgRating">
+                {{cabin.avgRating | number:'1.1-1'}}
+                <span>
+                  <i *ngFor="let star of [1,2,3,4,5]" class="bi"
+                  [ngClass]="star <= round(cabin.avgRating ?? 0)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
+                </span>
+              </ng-container>
+              <ng-template #noAvgRating></ng-template>
+            </td>
+          </ng-container>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- Add New Cabin Button -->
+  <ng-container *ngIf="currentUser$ | async as currentUser">
+    <div *ngIf="currentUser.type === 'owner'" class="col-md-2">
+      <button class="btn btn-primary w-100" (click)="addNewCabin()">
+        <i class="bi bi-house-add me-2"></i>Add New Cabin
+      </button>
+    </div>
+  </ng-container>
+</div>
+<!-- Add New Cabin -->
+<ng-container *ngIf="currentUser$ | async as currentUser">
+  <div *ngIf="currentUser.type === 'owner' && isAddNewCabin" class="container d-flex justify-content-center mt-3">
+    <div class="form-wrapper p-4 shadow rounded">
+      <h2 class="text-center mb-4">Add New Cabin</h2>
+      <form [formGroup]="addNewCabinForm" (ngSubmit)="addCabin()">
+        <!-- Name -->
+        <div class="mb-3">
+          <label for="name" class="form-label">
+            <i class="bi bi-house-heart me-2"></i>Name
+          </label>
+          <input type="text" id="name" formControlName="name"
+          [ngClass]="{'is-invalid': isInvalid('name')}" class="form-control">
+        </div>
+        <!-- Location -->
+        <div class="mb-3">
+          <label for="location" class="form-label">
+            <i class="bi bi-geo-alt me-2"></i>Location
+          </label>
+          <input type="text" id="location" formControlName="location"
+          [ngClass]="{'is-invalid': isInvalid('location')}" class="form-control">
+        </div>
+        <!-- Services -->
+        <div class="mb-3">
+          <label for="services" class="form-label">
+            <i class="bi bi-list-check me-2"></i>Services
+          </label>
+          <textarea id="services" formControlName="services"
+          [ngClass]="{'is-invalid': isInvalid('services')}" class="form-control" rows="3">
+          </textarea>
+        </div>
+        <!-- Price -->
+        <div class="row">
+          <!-- Summer Price -->
+          <div class="mb-3 col-md-6">
+            <label for="summerPrice" class="form-label">
+              <i class="bi bi-sun me-2"></i>Summer Price
+            </label>
+            <input type="number" id="summerPrice" formControlName="summerPrice"
+            [ngClass]="{'is-invalid': isInvalid('summerPrice')}" class="form-control">
+          </div>
+          <!-- Winter Price -->
+          <div class="mb-3 col-md-6">
+            <label for="winterPrice" class="form-label">
+              <i class="bi bi-snow me-2"></i>Winter Price
+            </label>
+            <input type="number" id="winterPrice" formControlName="winterPrice"
+            [ngClass]="{'is-invalid': isInvalid('winterPrice')}" class="form-control">
+          </div>
+        </div>
+        <!-- Phone -->
+        <div class="mb-3">
+          <label for="phone" class="form-label">
+            <i class="bi bi-telephone me-2"></i>Phone
+          </label>
+          <input type="tel" id="phone" formControlName="phone"
+          [ngClass]="{'is-invalid': isInvalid('phone')}" class="form-control">
+        </div>
+        <!-- Coordinates -->
+        <div class="mb-3">
+          <label for="map" class="form-label">
+            <i class="bi bi-map me-2"></i>Coordinates
+          </label>
+          <div id="map" class="w-100 map-height"></div>
+        </div>
+        <!-- Images -->
+        <div class="mb-3">
+          <label for="images" class="form-label">
+            <i class="bi bi-images me-2"></i>Image
+          </label>
+          <input type="file" multiple id="images" formControlName="images" class="form-control" (change)="selectImages($event)">
+        </div>
+        <div class="mb-3 d-grid gap-2">
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-circle me-2"></i>Add New Cabin
+          </button>
+          <!-- Show Profile Button -->
+          <button type="button" class="btn btn-primary w-100" (click)="showCabins()">
+            <i class="bi bi-houses me-2"></i>Show Cabins
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-container>
+

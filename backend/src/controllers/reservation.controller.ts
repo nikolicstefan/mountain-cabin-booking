@@ -1,6 +1,6 @@
 import express from 'express'
-import { ServerResponse } from '../../../shared/types/server-response'
 import ReservationModel from '../models/reservation'
+import { ServerResponse } from '../../../shared/types/server-response'
 
 export class ReservationController {
 

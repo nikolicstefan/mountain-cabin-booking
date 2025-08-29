@@ -6,30 +6,31 @@ import { AuthService } from '../../../services/auth/auth.service';
 import { UserService } from '../../../services/user/user.service';
 import { User } from '../../../../../../shared/models/user';
 import { validatorPhoneNumberRS } from '../../../validators/phone-number-rs.validator';
-import { utilIsInvalid, utilSelectImage } from '../../../utils/auth.utils';
+import { utilIsInvalid, utilSelectSingleImage } from '../../../utils/auth.utils';
 import { SelectedFile } from '../../../../../../shared/types/selected-file';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ ReactiveFormsModule, CommonModule ],
+  imports: [ CommonModule, ReactiveFormsModule ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
 export class ProfileComponent implements OnInit {
 
-  user: User = new User()
   isUpdateProfile: boolean = false
+  user: User = new User()
+
   updateUserForm!: FormGroup
   selectedImage: SelectedFile = {
     file: null
   }
 
   constructor(
-    private formBuilder: FormBuilder,
     private authService: AuthService,
     private userService: UserService,
-    private router: Router
+    private router: Router,
+    private formBuilder: FormBuilder
   ) { }
 
   ngOnInit(): void {
@@ -76,7 +77,7 @@ export class ProfileComponent implements OnInit {
   }
 
   selectImage(event: any) {
-    utilSelectImage(event, this.selectedImage)
+    utilSelectSingleImage(event, this.selectedImage)
   }
 
   changePassword() {

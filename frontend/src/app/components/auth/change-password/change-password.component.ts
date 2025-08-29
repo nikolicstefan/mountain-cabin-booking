@@ -18,9 +18,9 @@ export class ChangePasswordComponent implements OnInit {
   changePasswordForm!: FormGroup
 
   constructor(
-    private formBuilder: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private formBuilder: FormBuilder
   ) { }
 
   ngOnInit(): void {

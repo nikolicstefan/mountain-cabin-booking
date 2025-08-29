@@ -18,9 +18,9 @@ export class LoginComponent implements OnInit {
   loginForm!: FormGroup
 
   constructor(
-    private formBuilder: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private formBuilder: FormBuilder
   ) { }
 
   ngOnInit(): void {

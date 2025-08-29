@@ -1,7 +1,7 @@
 import express from 'express'
-import { ServerResponse } from '../../../shared/types/server-response'
-import { User } from '../../../shared/models/user'
 import UserModel from '../models/user'
+import { User } from '../../../shared/models/user'
+import { ServerResponse } from '../../../shared/types/server-response'
 
 export class UserController {
 
