@@ -1,0 +1,85 @@
+<!-- Show Cabin Info -->
+<div *ngIf="!isUpdateCabin" class="container my-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header text-center bg-primary text-white">
+          <h3>Cabin Info</h3>
+        </div>
+        <div class="card-body text-center">
+          <ul class="list-group list-group-flush text-start">
+            <!-- Name -->
+            <li *ngIf="cabin.name" class="list-group-item">
+              <i class="bi bi-house-heart me-2"></i>Name: {{cabin.name}}
+            </li>
+            <!-- Location -->
+            <li *ngIf="cabin.location" class="list-group-item">
+              <i class="bi bi-geo-alt me-2"></i>Location: {{cabin.location}}
+            </li>
+            <!-- Services -->
+            <li *ngIf="cabin.services" class="list-group-item">
+              <i class="bi bi-list-check me-2"></i>Services: {{cabin.services}}
+            </li>
+            <!-- Price -->
+            <li *ngIf="cabin.price.summer || cabin.price.winter" class="list-group-item">
+              <i class="bi bi-cash-coin me-2"></i>Price:
+              <ul class="list-group list-group-flush ms-4 mt-2">
+                <!-- Summer Price -->
+                <li *ngIf="cabin.price.summer" class="list-group-item p-1 border-0">
+                  <i class="bi bi-sun me-2"></i>In Summer: {{cabin.price.summer}}
+                </li>
+                <!-- Winter Price -->
+                <li *ngIf="cabin.price.winter" class="list-group-item p-1 border-0">
+                  <i class="bi bi-snow me-2"></i>In Winter: {{cabin.price.winter}}
+                </li>
+              </ul>
+            </li>
+            <!-- Phone -->
+            <li *ngIf="cabin.phone" class="list-group-item">
+              <i class="bi bi-telephone me-2"></i>Phone: {{cabin.phone}}
+            </li>
+            <!-- Coordinates -->
+            <li *ngIf="cabin.coordinates.latitude && cabin.coordinates.longitude" class="list-group-item">
+              <i class="bi bi-map me-2"></i>Coordinates:
+              <div id="map" class="w-100 map-height mt-2 mb-2"></div>
+            </li>
+            <!-- Gallery -->
+            <li *ngIf="cabin.images && cabin.images.length" class="list-group-item">
+              <i class="bi bi-images me-2"></i>Gallery:
+              <div *ngIf="cabin.images && cabin.images.length" id="gallery" class="carousel slide mt-2 mb-2" data-bs-ride="carousel">
+                <!-- Indicators -->
+                <div class="carousel-indicators">
+                  <button *ngFor="let img of cabin.images; let i = index" type="button" title="Slide {{i + 1}}" data-bs-target="#gallery"
+                  [attr.data-bs-slide-to]="i" [class.active]="i === 0" aria-current="true" [attr.aria-label]="'Slide ' + (i + 1)">
+                  </button>
+                </div>
+                <!-- Slides -->
+                <div class="carousel-inner">
+                  <div *ngFor="let img of cabin.images; let i = index" class="carousel-item" [class.active]="i === 0">
+                    <img [src]="'http://localhost:4000/uploads/cabins/' + cabin.owner + '/' + img"
+                    class="d-block w-100 image-max-height-fit" alt="Image {{i + 1}}">
+                  </div>
+                </div>
+                <!-- Controls -->
+                <button class="carousel-control-prev" type="button" title="Previous" data-bs-target="#gallery" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" title="Next" data-bs-target="#gallery" data-bs-slide="next">
+                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+            </li>
+          </ul>
+          <!--<div class="mt-4 d-flex justify-content-center gap-2">
+            <button class="btn btn-primary" (click)="updateProfile()">
+              <i class="bi bi-pencil-square me-2"></i>Update Profile
+            </button>
+            <button class="btn btn-primary" (click)="changePassword()">
+              <i class="bi bi-shield-lock me-2"></i>Change Password
+            </button>
+          </div>-->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

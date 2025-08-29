@@ -12,6 +12,7 @@ export interface Coordinates {
 
 export class Cabin {
 
+  _id?: string = ""
   owner: string = "" // mongoose.Types.ObjectId as string
   name: string = ""
   location: string = ""

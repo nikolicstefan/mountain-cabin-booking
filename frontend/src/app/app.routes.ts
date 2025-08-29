@@ -11,6 +11,7 @@ import { ChangePasswordComponent } from './components/auth/change-password/chang
 import { ProfileComponent } from './components/content/profile/profile.component';
 import { AdminComponent } from './components/content/admin/admin.component';
 import { CabinsComponent } from './components/content/cabins/cabins.component';
+import { CabinComponent } from './components/content/cabin/cabin.component';
 
 export const routes: Routes = [
   { path: "", component: HomepageComponent },
@@ -23,9 +24,11 @@ export const routes: Routes = [
 
   { path: "tourist/profile", component: ProfileComponent, canActivate: [touristGuard] },
   { path: "tourist/cabins", component: CabinsComponent, canActivate: [touristGuard] },
+  { path: "tourist/cabin/:cabin-id", component: CabinComponent, canActivate: [touristGuard] },
 
   { path: "owner/profile", component: ProfileComponent, canActivate: [ownerGuard] },
   { path: "owner/cabins", component: CabinsComponent, canActivate: [ownerGuard] },
+  { path: "owner/cabin/:cabin-id", component: CabinComponent, canActivate: [ownerGuard] },
 
   { path: "admin", component: AdminComponent, canActivate: [adminGuard] },
 

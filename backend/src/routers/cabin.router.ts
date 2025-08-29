@@ -15,6 +15,10 @@ cabinRouter.route("/get-my-cabins").get(
     (req, res) => new CabinController().getMyCabins(req, res)
 )
 
+cabinRouter.route("/get-cabin/:cabinId").get(
+    (req, res) => new CabinController().getCabin(req, res)
+)
+
 cabinRouter.route("/add-cabin").post(
     ...new CabinController().addCabin
 )

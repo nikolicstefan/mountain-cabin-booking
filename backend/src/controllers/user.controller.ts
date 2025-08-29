@@ -46,7 +46,6 @@ export class UserController {
         if (currentUser) {
             try {
                 const user = await UserModel.findById(currentUser._id).lean()
-
                 if (user) {
                     const { password, ...userWithoutPassword } = user
                     

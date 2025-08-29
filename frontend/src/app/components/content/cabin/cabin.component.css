@@ -1,0 +1,15 @@
+.map-height {
+  height: 400px;
+}
+
+.image-max-height-fit {
+  max-height: 300px;
+  object-fit: cover;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    filter: invert(1);
+    background-color: rgba(0,0,0,0.1);
+    border-radius: 50%;
+}

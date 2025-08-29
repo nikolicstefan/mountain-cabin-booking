@@ -147,6 +147,30 @@ export class CabinController {
         }
     }
 
+    getCabin = async (req: express.Request, res: express.Response) => {
+        const cabinId = req.params.cabinId
+        try {
+            const cabin = await CabinModel.findById(cabinId).lean()
+            if (cabin) {
+                return res.json({
+                    payload: cabin,
+                    success: true
+                })
+            } else {
+                return res.json({
+                    message: "Cabin not found.",
+                    success: false
+                })
+            }
+        } catch (err) {
+            console.error(err)
+            return res.json({
+                message: "Internal server error.",
+                success: false
+            })
+        }
+    }
+
     multipartFormDataParser = (req: express.Request, res: express.Response<ServerResponse<null>>, next: express.NextFunction) => {
         multerInstance.array("images", 10)(req, res, async (err) => {
             if (err) {
