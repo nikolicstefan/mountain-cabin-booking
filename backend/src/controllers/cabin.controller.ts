@@ -259,6 +259,8 @@ export class CabinController {
                         newCabin.images.push(file.filename)
                     }
                 }
+                
+                delete newCabin._id
 
                 await new CabinModel(newCabin).save()
 

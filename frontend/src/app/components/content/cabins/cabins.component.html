@@ -1,5 +1,5 @@
 <!-- Show Cabins -->
-<div *ngIf="!isAddNewCabin" class="container my-4">
+<div *ngIf="viewMode === 'showCabins'" class="container my-4">
   <!-- Search Fields -->
   <div class="row mb-3">
     <div class="col-md-6">
@@ -77,7 +77,7 @@
 </div>
 <!-- Add New Cabin -->
 <ng-container *ngIf="currentUser$ | async as currentUser">
-  <div *ngIf="currentUser.type === 'owner' && isAddNewCabin" class="container d-flex justify-content-center mt-3">
+  <div *ngIf="currentUser.type === 'owner' && viewMode === 'addNewCabin'" class="container d-flex justify-content-center mt-3">
     <div class="form-wrapper p-4 shadow rounded">
       <h2 class="text-center mb-4">Add New Cabin</h2>
       <form [formGroup]="addNewCabinForm" (ngSubmit)="addCabin()">

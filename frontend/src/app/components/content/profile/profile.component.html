@@ -1,5 +1,5 @@
 <!-- Show Profile -->
-<div *ngIf="!isUpdateProfile" class="container my-4">
+<div *ngIf="viewMode === 'showProfile'" class="container my-4">
   <div class="row justify-content-center">
     <div class="col-md-6 col-lg-4">
       <div class="card shadow-sm">
@@ -56,7 +56,7 @@
   </div>
 </div>
 <!-- Update Profile -->
-<div *ngIf="isUpdateProfile" class="container d-flex justify-content-center mt-3">
+<div *ngIf="viewMode === 'updateProfile'" class="container d-flex justify-content-center mt-3">
   <div class="form-wrapper p-4 shadow rounded">
     <h2 class="text-center mb-4">Update Profile</h2>
     <form [formGroup]="updateUserForm" (ngSubmit)="updateUser()">
@@ -114,7 +114,7 @@
         <label for="creditCard" class="form-label">
           <i class="bi bi-credit-card me-2"></i>Credit Card
         </label>
-        <input type="number" id="creditCard" formControlName="creditCard"
+        <input type="text" id="creditCard" formControlName="creditCard"
                [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control">
       </div>
       <div class="mb-3 d-grid gap-2">

@@ -1,11 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import * as L from 'leaflet';
 import { CabinService } from '../../../services/cabin/cabin.service';
 import { Cabin } from '../../../../../../shared/models/cabin';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-
 const iconRetinaUrl = "assets/leaflet/marker-icon-2x.png"
 const iconUrl = "assets/leaflet/marker-icon.png"
 const shadowUrl = "assets/leaflet/marker-shadow.png"
@@ -31,7 +30,6 @@ L.Marker.prototype.options.icon = defaultIcon
 })
 export class CabinComponent implements OnInit {
 
-  isUpdateCabin: boolean = false
   cabinId: string | null = null
   cabin: Cabin = new Cabin()
 

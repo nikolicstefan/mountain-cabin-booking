@@ -18,7 +18,7 @@ import { SelectedFile } from '../../../../../../shared/types/selected-file';
 })
 export class ProfileComponent implements OnInit {
 
-  isUpdateProfile: boolean = false
+  viewMode: "showProfile" | "updateProfile" = "showProfile"
   user: User = new User()
 
   updateUserForm!: FormGroup
@@ -35,7 +35,6 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadUser()
-    this.clearUpdateProfile()
   }
 
   private loadUser() {
@@ -43,6 +42,7 @@ export class ProfileComponent implements OnInit {
       next: (res) => {
         if (res.success && res.payload) {
           this.user = res.payload
+          this.resetUpdateProfileForm()
         }
       },
       error: (err) => {
@@ -51,15 +51,15 @@ export class ProfileComponent implements OnInit {
     })
   }
 
-  private clearUpdateProfile() {
+  private resetUpdateProfileForm() {
     this.updateUserForm = this.formBuilder.group({
-      firstName: [""],
-      lastName: [""],
-      address: [""],
-      phone: ["", validatorPhoneNumberRS],
-      email: ["", Validators.email],
+      firstName: [this.user.firstName],
+      lastName: [this.user.lastName],
+      address: [this.user.address],
+      phone: [this.user.phone, validatorPhoneNumberRS],
+      email: [this.user.email, Validators.email],
       image: [null],
-      creditCard: ["", Validators.pattern(
+      creditCard: [this.user.creditCard, Validators.pattern(
         "^(300|301|302|303)\\d{12}$|" +
         "^(36|38)\\d{13}$|" +
         "^(51|52|53|54|55)\\d{14}$|" +
@@ -85,14 +85,14 @@ export class ProfileComponent implements OnInit {
   }
 
   updateProfile() {
-    this.clearUpdateProfile()
-    this.isUpdateProfile = true
+    this.resetUpdateProfileForm()
+    this.viewMode = "updateProfile"
   }
 
   showProfile() {
     this.loadUser()
-    this.clearUpdateProfile()
-    this.isUpdateProfile = false
+    this.resetUpdateProfileForm()
+    this.viewMode = "showProfile"
   }
 
   updateUser() {
@@ -115,8 +115,8 @@ export class ProfileComponent implements OnInit {
           if (res.success) {
             alert(res.message)
             this.loadUser()
-            this.clearUpdateProfile()
-            this.isUpdateProfile = false
+            this.resetUpdateProfileForm()
+            this.viewMode = "showProfile"
           } else if (res.payload) {
             let errors = [res.message, ...res.payload].join('\n')
             alert(errors)

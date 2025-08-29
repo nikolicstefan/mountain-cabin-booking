@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CurrentUser } from '../../../../../../shared/types/current-user';
 import { AuthService } from '../../../services/auth/auth.service';
@@ -12,14 +12,16 @@ import { Router, RouterModule } from '@angular/router';
   templateUrl: './navigation.component.html',
   styleUrl: './navigation.component.css'
 })
-export class NavigationComponent {
+export class NavigationComponent implements OnInit {
 
   currentUser$: Observable<CurrentUser | null> = new Observable<CurrentUser | null>()
 
   constructor(
     private authService: AuthService,
     private router: Router
-  ) {
+  ) { }
+
+  ngOnInit(): void {
     this.currentUser$ = this.authService.currentUser$
   }
 

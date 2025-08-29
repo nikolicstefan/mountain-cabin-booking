@@ -38,8 +38,9 @@ L.Marker.prototype.options.icon = defaultIcon
 })
 export class CabinsComponent implements OnInit {
 
-  isAddNewCabin: boolean = false
   currentUser$: Observable<CurrentUser | null> = new Observable<CurrentUser | null>()
+
+  viewMode: "showCabins" | "addNewCabin" = "showCabins"
   allCabins: Cabin[] = []
   cabins: Cabin[] = []
 
@@ -75,9 +76,8 @@ export class CabinsComponent implements OnInit {
       }
     })
 
-    this.searchInit()
-    this.loadCabins()
-    this.clearAddNewCabin()
+    this.initSearch()
+    this.resetAddNewCabinForm()
   }
 
   private loadCabins() {
@@ -110,7 +110,7 @@ export class CabinsComponent implements OnInit {
     })
   }
 
-  private searchInit() {
+  private initSearch() {
     this.searchName.valueChanges.pipe(
       debounceTime(300)
     ).subscribe(
@@ -127,7 +127,7 @@ export class CabinsComponent implements OnInit {
     )
   }
 
-  private mapInit(){
+  private initMap(){
     if (this.map) {
       this.map.off()
       this.map.remove()
@@ -157,7 +157,7 @@ export class CabinsComponent implements OnInit {
     })
   }
 
-  private clearAddNewCabin() {
+  private resetAddNewCabinForm() {
     this.addNewCabinForm = this.formBuilder.group({
       name: [""],
       location: [""],
@@ -171,6 +171,7 @@ export class CabinsComponent implements OnInit {
     this.selectedImages = {
       files: null
     }
+
     this.selectedCoordinates = {
       latitude: null,
       longitude: null
@@ -220,17 +221,17 @@ export class CabinsComponent implements OnInit {
   }
 
   addNewCabin() {
-    this.clearAddNewCabin()
-    this.isAddNewCabin = true
+    this.resetAddNewCabinForm()
+    this.viewMode = "addNewCabin"
     setTimeout(() => {
-      this.mapInit()
+      this.initMap()
     }, 0)
   }
 
   showCabins() {
     this.loadCabins()
-    this.clearAddNewCabin()
-    this.isAddNewCabin = false
+    this.resetAddNewCabinForm()
+    this.viewMode = "showCabins"
   }
 
   addCabin() {
@@ -261,8 +262,8 @@ export class CabinsComponent implements OnInit {
           if (res.success) {
             alert(res.message)
             this.loadCabins()
-            this.clearAddNewCabin()
-            this.isAddNewCabin = false
+            this.resetAddNewCabinForm()
+            this.viewMode = "showCabins"
             return
           } else if (res.payload) {
             let errors = [res.message, ...res.payload].join('\n')
