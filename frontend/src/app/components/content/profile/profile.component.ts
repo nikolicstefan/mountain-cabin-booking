@@ -58,7 +58,6 @@ export class ProfileComponent implements OnInit {
       address: [this.user.address],
       phone: [this.user.phone, validatorPhoneNumberRS],
       email: [this.user.email, Validators.email],
-      image: [null],
       creditCard: [this.user.creditCard, Validators.pattern(
         "^(300|301|302|303)\\d{12}$|" +
         "^(36|38)\\d{13}$|" +
@@ -84,15 +83,15 @@ export class ProfileComponent implements OnInit {
     this.router.navigate(["auth/change-password"])
   }
 
+  showProfile() {
+    this.loadUser()
+    // this.resetUpdateProfileForm() // called inside this.loadUser()
+    this.viewMode = "showProfile"
+  }
+
   updateProfile() {
     this.resetUpdateProfileForm()
     this.viewMode = "updateProfile"
-  }
-
-  showProfile() {
-    this.loadUser()
-    this.resetUpdateProfileForm()
-    this.viewMode = "showProfile"
   }
 
   updateUser() {
@@ -114,9 +113,7 @@ export class ProfileComponent implements OnInit {
         next: (res) => {
           if (res.success) {
             alert(res.message)
-            this.loadUser()
-            this.resetUpdateProfileForm()
-            this.viewMode = "showProfile"
+            this.showProfile()
           } else if (res.payload) {
             let errors = [res.message, ...res.payload].join('\n')
             alert(errors)

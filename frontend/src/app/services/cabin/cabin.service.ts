@@ -37,4 +37,17 @@ export class CabinService {
     })
   }
 
+  updateCabin(cabinId: string, formData: FormData) {
+    const payload = formData
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/update-cabin/${cabinId}`, payload, {
+      withCredentials: true
+    })
+  }
+
+  deleteCabin(cabinId: string) {
+    return this.http.get<ServerResponse<Cabin>>(`${this.url}/delete-cabin/${cabinId}`, {
+      withCredentials: true
+    })
+  }
+
 }

@@ -276,27 +276,27 @@ export class AuthController {
 
     updateUserHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
         const currentUser = req.session.user
-        let newUser = { ...req.body.user }
-        let errors: string[] = []
-
-        const validationErrors = validationResult(req)
-        if (!validationErrors.isEmpty()) {
-            errors = validationErrors.array().map(error => error.msg)
-        }
-
-        if (req.body.multerError && newUser.image === "selected") {
-            errors.push(req.body.multerError)
-        }
-
-        if (errors.length > 0) {
-            return res.json({
-                payload: errors,
-                message: "Registration unsuccessful.",
-                success: false
-            })
-        }
-        
         if (currentUser) {
+            let newUser = { ...req.body.user }
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (req.body.multerError && newUser.image === "selected") {
+                errors.push(req.body.multerError)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Registration unsuccessful.",
+                    success: false
+                })
+            }
+
             try {
                 const user = await UserModel.findById(currentUser._id)
 
@@ -308,6 +308,10 @@ export class AuthController {
                     }
 
                     if (req.file && newUser.image === "selected") {
+                        if (user.image && user.image !== defaultImageName) {
+                            await unlink(path.join(uploadsDir, user.image))
+                        }
+                        
                         newUser.image = req.file.filename
                     }
 
@@ -320,7 +324,7 @@ export class AuthController {
                     })
                 } else {
                     return res.json({
-                        message: "Internal server error.",
+                        message: "User not found.",
                         success: false
                     })
                 }
@@ -358,55 +362,67 @@ export class AuthController {
     ]
 
     changePasswordHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
-        const currentUser = req.session.user
-        const { oldPassword, newPassword } = req.body
-        const validationErrors = validationResult(req)
-        let errors: string[] = []
-
-        if (!validationErrors.isEmpty()) {
-            errors = validationErrors.array().map(error => error.msg)
-        }
-
-        if (errors.length > 0) {
-            return res.json({
-                payload: errors,
-                message: "Password change unsuccessful.",
-                success: false
-            })
-        }
-        
+        const currentUser = req.session.user        
         if (currentUser) {
+            const { oldPassword, newPassword } = req.body
+            const validationErrors = validationResult(req)
+            let errors: string[] = []
+
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Password change unsuccessful.",
+                    success: false
+                })
+            }
+
             try {
                 const user = await UserModel.findById(currentUser._id)
 
-                if (user && user.password) {
-                    let isMatch = await bcrypt.compare(oldPassword, user.password)
+                if (user) {
+                    if (user.password) {
+                        let isMatch = await bcrypt.compare(oldPassword, user.password)
 
-                    if (isMatch) {
-                        user.password = await bcrypt.hash(newPassword, 10)
+                        if (isMatch) {
+                            user.password = await bcrypt.hash(newPassword, 10)
 
-                        await user.save()
+                            await user.save()
 
-                        req.session.destroy((err) => {
-                            if (err) {
-                                console.log(err)
+                            req.session.destroy((err) => {
+                                if (err) {
+                                    console.log(err)
+                                    return res.json({
+                                        message: "Internal server error.",
+                                        success: false
+                                    })
+                                }
+
+                                res.clearCookie("connect.sid")
+
                                 return res.json({
-                                    message: "Internal server error.",
-                                    success: false
+                                    message: "Password change successful.",
+                                    success: true
                                 })
-                            }
-
-                            res.clearCookie("connect.sid")
-
-                            return res.json({
-                                message: "Password change successful.",
-                                success: true
                             })
+                        } else {
+                            return res.json({
+                                message: "Invalid password.",
+                                success: false
+                            })
+                        }
+                    } else {
+                        return res.json({
+                            message: "Internal server error.",
+                            success: false
                         })
                     }
                 } else {
                     return res.json({
-                        message: "Invalid password.",
+                        message: "User not found.",
                         success: false
                     })
                 }

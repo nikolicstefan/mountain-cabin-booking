@@ -73,7 +73,7 @@ export class CabinComponent implements OnInit {
       this.map.remove()
     }
 
-    this.map = L.map("map").setView([latitude, longitude], 13)
+    this.map = L.map("map").setView([latitude, longitude], 13) // cabin.coordinates
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors"

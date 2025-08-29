@@ -202,7 +202,9 @@ export class CabinController {
         })
     }
 
-    addCabinValidators = [
+    addUpdateCabinValidators = [
+        body("cabin.name").notEmpty().withMessage("Name is required."),
+
         body("cabin.phone").optional({
             checkFalsy: true
         })
@@ -229,27 +231,27 @@ export class CabinController {
 
     addCabinHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
         const owner = req.session.user
-        let newCabin: Cabin = { ...req.body.cabin }
-        let errors: string[] = []
-
-        const validationErrors = validationResult(req)
-        if (!validationErrors.isEmpty()) {
-            errors = validationErrors.array().map(error => error.msg)
-        }
-
-        if (req.body.multerError && newCabin.images[0] === "selected") {
-            errors.push(req.body.multerError)
-        }
-
-        if (errors.length > 0) {
-            return res.json({
-                payload: errors,
-                message: "Registration unsuccessful.",
-                success: false
-            })
-        }
-
         if (owner) {
+            let newCabin: Cabin = { ...req.body.cabin }
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (req.body.multerError && newCabin.images[0] === "selected") {
+                errors.push(req.body.multerError)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Adding new cabin unsuccessful.",
+                    success: false
+                })
+            }
+
             try {
                 newCabin.owner = owner._id
 
@@ -283,6 +285,141 @@ export class CabinController {
         }
     }
 
-    addCabin = [this.multipartFormDataParser, this.addCabinValidators, this.addCabinHandler]
+    addCabin = [this.multipartFormDataParser, this.addUpdateCabinValidators, this.addCabinHandler]
+
+    updateCabinHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            const cabinId = req.params.cabinId
+            let newCabin: Cabin = { ...req.body.cabin }
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (req.body.multerError && newCabin.images[0] === "selected") {
+                errors.push(req.body.multerError)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Cabin update unsuccessful.",
+                    success: false
+                })
+            }
+
+            try {
+                const cabin = await CabinModel.findById(cabinId)
+
+                if (cabin) {
+                    if (cabin.owner?.toString() !== currentUser._id) {
+                        return res.json({
+                            message: "Not owner of this cabin.",
+                            success: false
+                        })
+                    }
+
+                    if (req.files && req.files.length && newCabin.images[0] === "selected") {
+                        for (const image of cabin.images) {
+                            await unlink(path.join(uploadsDir, currentUser._id, image))
+                        }
+
+                        newCabin.images.pop()
+
+                        for (const file of req.files as Express.Multer.File[]) {
+                            newCabin.images.push(file.filename)
+                        }
+                    } else {
+                        newCabin.images = cabin.images
+                    }
+                
+                    delete newCabin._id
+                    delete newCabin.owner
+
+                    Object.assign(cabin, newCabin)
+                    await cabin.save()
+
+                    return res.json({
+                        message: "Cabin update successful.",
+                        success: true
+                    })
+                } else {
+                    return res.json({
+                        message: "Cabin not found.",
+                        success: true
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    updateCabin = [this.multipartFormDataParser, this.addUpdateCabinValidators, this.updateCabinHandler]
+
+    deleteCabin = async (req: express.Request, res: express.Response<ServerResponse<null>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            const cabinId = req.params.cabinId
+            try {
+                const cabin = await CabinModel.findById(cabinId)
+
+                if (cabin) {
+                    if (cabin.owner?.toString() !== currentUser._id) {
+                        return res.json({
+                            message: "Not owner of this cabin.",
+                            success: false
+                        })
+                    }
+
+                    for (const image of cabin.images) {
+                        await unlink(path.join(uploadsDir, currentUser._id, image))
+                    }
+
+                    const deleted = await cabin.deleteOne()
+
+                    if (deleted) {
+                        return res.json({
+                            message: "Cabin deleted successfully.",
+                            success: true
+                        })
+                    } else {
+                        return res.json({
+                            message: "Cabin not found.",
+                            success: false
+                        })
+                    }
+                } else {
+                    return res.json({
+                        message: "Cabin not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
 
 }

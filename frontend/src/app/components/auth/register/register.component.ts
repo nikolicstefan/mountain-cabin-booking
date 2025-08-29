@@ -66,7 +66,6 @@ export class RegisterComponent implements OnInit {
         Validators.required,
         Validators.email
       ]],
-      image: [null],
       creditCard: ["", [
         Validators.required,
         Validators.pattern(

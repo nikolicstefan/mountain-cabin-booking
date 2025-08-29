@@ -28,6 +28,9 @@
             <th *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
               Avg Rating
             </th>
+            <th *ngIf="currentUser.type === 'owner'">
+              Actions
+            </th>
           </ng-container>
         </tr>
       </thead>
@@ -61,6 +64,16 @@
               </ng-container>
               <ng-template #noAvgRating></ng-template>
             </td>
+            <td *ngIf="currentUser.type === 'owner'">
+              <!-- Update Cabin Info Button -->
+              <button class="btn btn-sm btn-primary me-2" (click)="updateCabinInfo(cabin._id!)">
+                <i class="bi bi-pencil-square me-2"></i>Update
+              </button>
+              <!-- Delete Cabin Button -->
+              <button class="btn btn-sm btn-danger" (click)="deleteCabin(cabin._id!)">
+                <i class="bi bi-trash me-2"></i>Delete
+              </button>
+            </td>
           </ng-container>
         </tr>
       </tbody>
@@ -75,19 +88,21 @@
     </div>
   </ng-container>
 </div>
-<!-- Add New Cabin -->
+<!-- Add New Cabin / Update Cabin Info -->
 <ng-container *ngIf="currentUser$ | async as currentUser">
-  <div *ngIf="currentUser.type === 'owner' && viewMode === 'addNewCabin'" class="container d-flex justify-content-center mt-3">
+  <div *ngIf="currentUser.type === 'owner' && (viewMode === 'addNewCabin' || viewMode === 'updateCabinInfo')"
+  class="container d-flex justify-content-center mt-3">
     <div class="form-wrapper p-4 shadow rounded">
-      <h2 class="text-center mb-4">Add New Cabin</h2>
-      <form [formGroup]="addNewCabinForm" (ngSubmit)="addCabin()">
+      <h2 *ngIf="viewMode === 'addNewCabin'" class="text-center mb-4">Add New Cabin</h2>
+      <h2 *ngIf="viewMode === 'updateCabinInfo'" class="text-center mb-4">Update Cabin Info</h2>
+      <form [formGroup]="addUpdateCabinForm" (ngSubmit)="addUpdateCabin()">
         <!-- Name -->
         <div class="mb-3">
           <label for="name" class="form-label">
             <i class="bi bi-house-heart me-2"></i>Name
           </label>
           <input type="text" id="name" formControlName="name"
-          [ngClass]="{'is-invalid': isInvalid('name')}" class="form-control">
+          [ngClass]="{'is-invalid': isInvalid('name')}" class="form-control" required>
         </div>
         <!-- Location -->
         <div class="mb-3">
@@ -145,14 +160,18 @@
           <label for="images" class="form-label">
             <i class="bi bi-images me-2"></i>Image
           </label>
-          <input type="file" multiple id="images" formControlName="images" class="form-control" (change)="selectImages($event)">
+          <input type="file" multiple id="images" class="form-control" (change)="selectImages($event)">
         </div>
         <div class="mb-3 d-grid gap-2">
-          <!-- Submit Button -->
-          <button type="submit" class="btn btn-primary w-100">
+          <!-- Add New Cabin Button -->
+          <button *ngIf="viewMode === 'addNewCabin'" type="submit" class="btn btn-primary w-100">
             <i class="bi bi-check-circle me-2"></i>Add New Cabin
           </button>
-          <!-- Show Profile Button -->
+          <!-- Update Cabin Info Button -->
+          <button *ngIf="viewMode === 'updateCabinInfo'" type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-arrow-repeat me-2"></i>Update Cabin Info
+          </button>
+          <!-- Show Cabins Button -->
           <button type="button" class="btn btn-primary w-100" (click)="showCabins()">
             <i class="bi bi-houses me-2"></i>Show Cabins
           </button>

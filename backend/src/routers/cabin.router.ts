@@ -23,4 +23,12 @@ cabinRouter.route("/add-cabin").post(
     ...new CabinController().addCabin
 )
 
+cabinRouter.route("/update-cabin/:cabinId").post(
+    ...new CabinController().updateCabin
+)
+
+cabinRouter.route("/delete-cabin/:cabinId").get(
+    (req, res) => new CabinController().deleteCabin(req, res)
+)
+
 export default cabinRouter

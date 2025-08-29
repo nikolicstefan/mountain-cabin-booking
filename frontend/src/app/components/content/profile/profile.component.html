@@ -107,7 +107,7 @@
         <label for="image" class="form-label">
           <i class="bi bi-image me-2"></i>Image
         </label>
-        <input type="file" id="image" formControlName="image" class="form-control" (change)="selectImage($event)">
+        <input type="file" id="image" class="form-control" (change)="selectImage($event)">
       </div>
       <!-- Credit Card -->
       <div class="mb-3">
@@ -118,7 +118,7 @@
                [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control">
       </div>
       <div class="mb-3 d-grid gap-2">
-        <!-- Submit Button -->
+        <!-- Update Profile Button -->
         <button type="submit" class="btn btn-primary w-100">
           <i class="bi bi-arrow-repeat me-2"></i>Update Profile
         </button>

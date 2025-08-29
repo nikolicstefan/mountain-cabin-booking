@@ -40,9 +40,10 @@ export class CabinsComponent implements OnInit {
 
   currentUser$: Observable<CurrentUser | null> = new Observable<CurrentUser | null>()
 
-  viewMode: "showCabins" | "addNewCabin" = "showCabins"
+  viewMode: "showCabins" | "addNewCabin" | "updateCabinInfo" = "showCabins"
   allCabins: Cabin[] = []
   cabins: Cabin[] = []
+  currentCabin: Cabin = new Cabin()
 
   sortField: "name" | "location" | null = null
   sortOrder: "asc" | "desc" | null = null
@@ -56,7 +57,7 @@ export class CabinsComponent implements OnInit {
     longitude: null
   }
 
-  addNewCabinForm!: FormGroup
+  addUpdateCabinForm!: FormGroup
   selectedImages: SelectedFiles = {
     files: null
   }
@@ -77,7 +78,7 @@ export class CabinsComponent implements OnInit {
     })
 
     this.initSearch()
-    this.resetAddNewCabinForm()
+    this.resetAddCabinForm()
   }
 
   private loadCabins() {
@@ -110,6 +111,21 @@ export class CabinsComponent implements OnInit {
     })
   }
 
+  private loadCurrentCabin(cabinId: string) {
+    this.cabinService.getCabin(cabinId).subscribe({
+      next: (res) => {
+        if (res.success && res.payload) {
+          this.currentCabin = res.payload
+          this.resetUpdateCabinForm()
+          this.initMap(this.currentCabin.coordinates.latitude, this.currentCabin.coordinates.longitude)
+        }
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
+  }
+
   private initSearch() {
     this.searchName.valueChanges.pipe(
       debounceTime(300)
@@ -127,7 +143,7 @@ export class CabinsComponent implements OnInit {
     )
   }
 
-  private initMap(){
+  private initMap(latitude: number | null, longitude: number | null){
     if (this.map) {
       this.map.off()
       this.map.remove()
@@ -135,7 +151,15 @@ export class CabinsComponent implements OnInit {
 
     this.marker = undefined
 
-    this.map = L.map("map").setView([44.8716, 20.4569], 7) // Belgrade
+    if (latitude && longitude) {
+      this.map = L.map("map").setView([latitude, longitude], 13) // cabin.coordinates
+      this.selectedCoordinates = { latitude, longitude }
+      this.marker = L.marker([latitude, longitude], {
+        draggable: false
+      }).addTo(this.map)
+    } else {
+      this.map = L.map("map").setView([44.8716, 20.4569], 7) // Belgrade
+    }
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors"
@@ -157,15 +181,14 @@ export class CabinsComponent implements OnInit {
     })
   }
 
-  private resetAddNewCabinForm() {
-    this.addNewCabinForm = this.formBuilder.group({
-      name: [""],
+  private resetAddCabinForm() {
+    this.addUpdateCabinForm = this.formBuilder.group({
+      name: ["", Validators.required],
       location: [""],
       services: [""],
       summerPrice: [null], // price.summer
       winterPrice: [null], // price.winter
-      phone: ["", validatorPhoneNumberRS],
-      images: [[]]
+      phone: ["", validatorPhoneNumberRS]
     })
 
     this.selectedImages = {
@@ -175,6 +198,26 @@ export class CabinsComponent implements OnInit {
     this.selectedCoordinates = {
       latitude: null,
       longitude: null
+    }
+  }
+
+  private resetUpdateCabinForm() {
+    this.addUpdateCabinForm = this.formBuilder.group({
+      name: [this.currentCabin.name],
+      location: [this.currentCabin.location],
+      services: [this.currentCabin.services],
+      summerPrice: [this.currentCabin.price.summer], // price.summer
+      winterPrice: [this.currentCabin.price.winter], // price.winter
+      phone: [this.currentCabin.phone, validatorPhoneNumberRS]
+    })
+
+    this.selectedImages = {
+      files: null
+    }
+
+    this.selectedCoordinates = {
+      latitude: this.currentCabin.coordinates.latitude,
+      longitude: this.currentCabin.coordinates.longitude
     }
   }
 
@@ -213,38 +256,63 @@ export class CabinsComponent implements OnInit {
   }
 
   isInvalid(controlName: string): boolean {
-    return utilIsInvalid(this.addNewCabinForm, controlName)
+    return utilIsInvalid(this.addUpdateCabinForm, controlName)
   }
 
   selectImages(event: any) {
     utilSelectMultipleImages(event, this.selectedImages)
   }
 
-  addNewCabin() {
-    this.resetAddNewCabinForm()
-    this.viewMode = "addNewCabin"
-    setTimeout(() => {
-      this.initMap()
-    }, 0)
-  }
-
   showCabins() {
     this.loadCabins()
-    this.resetAddNewCabinForm()
     this.viewMode = "showCabins"
   }
 
-  addCabin() {
-    if (this.addNewCabinForm.invalid) {
-      this.addNewCabinForm.markAllAsTouched()
+  addNewCabin() {
+    this.resetAddCabinForm()
+    setTimeout(() => {
+      this.initMap(null, null)
+    }, 0)
+    this.viewMode = "addNewCabin"
+  }
+
+  updateCabinInfo(cabinId: string) {
+    this.loadCurrentCabin(cabinId)
+    // called inside this.loadCurrentCabin(cabinId):
+    // this.resetUpdateCabinForm()
+    // this.initMap(this.cabin.coordinates.latitude, this.cabin.coordinates.longitude)
+    this.viewMode = "updateCabinInfo"
+  }
+
+  deleteCabin(cabinId: string) {
+    if (confirm("Are you sure you want to delete this cabin?")) {
+      this.cabinService.deleteCabin(cabinId).subscribe({
+        next: (res) => {
+          if (res.success) {
+            alert(res.message)
+            this.loadCabins()
+          } else {
+            alert(res.message)
+          }
+        },
+        error: (err) => {
+          console.error(err)
+        }
+      })
+    }
+  }
+
+  addUpdateCabin() {
+    if (this.addUpdateCabinForm.invalid) {
+      this.addUpdateCabinForm.markAllAsTouched()
       return
     } else {
       const formData = new FormData()
-      const cabin = new Cabin(this.addNewCabinForm.value)
+      const cabin = new Cabin(this.addUpdateCabinForm.value)
 
       cabin.price = {
-        summer: this.addNewCabinForm.get("summerPrice")?.value,
-        winter: this.addNewCabinForm.get("winterPrice")?.value
+        summer: this.addUpdateCabinForm.get("summerPrice")?.value,
+        winter: this.addUpdateCabinForm.get("winterPrice")?.value
       }
       cabin.coordinates = this.selectedCoordinates
       cabin.images = this.selectedImages.files? ["selected"] : []
@@ -257,25 +325,42 @@ export class CabinsComponent implements OnInit {
         }
       }
 
-      this.cabinService.addCabin(formData).subscribe({
-        next: (res) => {
-          if (res.success) {
-            alert(res.message)
-            this.loadCabins()
-            this.resetAddNewCabinForm()
-            this.viewMode = "showCabins"
-            return
-          } else if (res.payload) {
-            let errors = [res.message, ...res.payload].join('\n')
-            alert(errors)
-          } else {
-            alert(res.message)
+      if (this.viewMode === "addNewCabin") {
+        this.cabinService.addCabin(formData).subscribe({
+          next: (res) => {
+            if (res.success) {
+              alert(res.message)
+              this.showCabins()
+            } else if (res.payload) {
+              let errors = [res.message, ...res.payload].join('\n')
+              alert(errors)
+            } else {
+              alert(res.message)
+            }
+          },
+          error: (err) => {
+            console.error(err)
           }
-        },
-        error: (err) => {
-          console.error(err)
-        }
-      })
+        })
+      } else if (this.viewMode === "updateCabinInfo") {
+        this.cabinService.updateCabin(this.currentCabin._id!, formData).subscribe({
+          next: (res) => {
+            if (res.success) {
+              alert(res.message)
+              this.currentCabin = new Cabin()
+              this.showCabins()
+            } else if (res.payload) {
+              let errors = [res.message, ...res.payload].join('\n')
+              alert(errors)
+            } else {
+              alert(res.message)
+            }
+          },
+          error: (err) => {
+            console.error(err)
+          }
+        })
+      }
     }
   }
 
