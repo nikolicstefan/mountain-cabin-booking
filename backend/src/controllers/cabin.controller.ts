@@ -99,7 +99,7 @@ export class CabinController {
         }
     }
 
-    getMyCabins = async (req: express.Request, res: express.Response<ServerResponse<Cabin[]>>) => {
+    getOwnerCabins = async (req: express.Request, res: express.Response<ServerResponse<Cabin[]>>) => {
         const currentUser = req.session.user
         if (currentUser) {
             if (currentUser.type !== "owner") {

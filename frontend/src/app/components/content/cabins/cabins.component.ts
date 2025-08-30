@@ -96,7 +96,7 @@ export class CabinsComponent implements OnInit {
           }
         })
       } else if (currentUser.type === "owner") {
-        this.cabinService.getMyCabins().subscribe({
+        this.cabinService.getOwnerCabins().subscribe({
           next: (res) => {
             if (res.success && res.payload) {
               this.allCabins = res.payload

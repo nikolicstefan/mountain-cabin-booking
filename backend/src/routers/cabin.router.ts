@@ -11,8 +11,8 @@ cabinRouter.route("/get-all-cabins").get(
     (req, res) => new CabinController().getAllCabins(req, res)
 )
 
-cabinRouter.route("/get-my-cabins").get(
-    (req, res) => new CabinController().getMyCabins(req, res)
+cabinRouter.route("/get-owner-cabins").get(
+    (req, res) => new CabinController().getOwnerCabins(req, res)
 )
 
 cabinRouter.route("/get-cabin/:cabinId").get(

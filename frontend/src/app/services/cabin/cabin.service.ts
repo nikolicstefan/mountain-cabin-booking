@@ -20,8 +20,8 @@ export class CabinService {
     return this.http.get<ServerResponse<Cabin[]>>(`${this.url}/get-all-cabins`)
   }
 
-  getMyCabins() {
-    return this.http.get<ServerResponse<Cabin[]>>(`${this.url}/get-my-cabins`, {
+  getOwnerCabins() {
+    return this.http.get<ServerResponse<Cabin[]>>(`${this.url}/get-owner-cabins`, {
       withCredentials: true
     })
   }
