@@ -1,9 +1,8 @@
 <div *ngIf="viewMode === 'pendingReservations'" class="container my-4">
   <div class="card shadow-sm">
-    <div class="card-header text-center bg-primary text-white">
-      <h3>Pending Reservations</h3>
-    </div>
+    <p class="card-header text-center bg-primary text-white h3">Pending Reservations</p>
     <div class="card-body p-0">
+      <!-- Table of Pending Reservations -->
       <table class="table table-hover mb-0">
         <thead class="table-light">
           <tr>
@@ -45,20 +44,19 @@
       </table>
     </div>
   </div>
-  <button type="button" class="btn btn-primary mt-2 w-100" (click)="showCalendar()">
+  <button type="button" class="btn btn-primary mt-3 w-100" (click)="showCalendar()">
     <i class="bi bi-calendar3 me-2"></i>Reservations Calendar
   </button>
 </div>
 <div *ngIf="viewMode === 'calendar'" class="container my-4">
   <div class="card shadow-sm">
-    <div class="card-header text-center bg-primary text-white">
-      <h3>Reservations Calendar</h3>
-    </div>
+    <p class="card-header text-center bg-primary text-white h3">Reservations Calendar</p>
     <div class="card-body">
+      <!-- Calendar -->
       <full-calendar #calendar [options]="calendarOptions"></full-calendar>
     </div>
   </div>
-  <button type="button" class="btn btn-primary mt-2 w-100" (click)="showPendingReservations()">
+  <button type="button" class="btn btn-primary mt-3 w-100" (click)="showPendingReservations()">
     <i class="bi bi-table me-2"></i>Pending Reservations
   </button>
 </div>

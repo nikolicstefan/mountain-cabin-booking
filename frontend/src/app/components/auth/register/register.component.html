@@ -1,6 +1,6 @@
 <div class="container d-flex justify-content-center mt-3">
   <div class="form-wrapper p-4 shadow rounded">
-    <h2 class="text-center mb-4">Register</h2>
+    <p class="text-center mb-4 h2">Register</p>
     <form [formGroup]="registerForm" (ngSubmit)="register()">
       <!-- Type -->
       <div class="mb-3">
@@ -114,7 +114,7 @@
                [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control" required>
       </div>
       <!-- Submit Button -->
-      <button type="submit" class="btn btn-primary w-100">
+      <button type="submit" class="btn btn-primary mt-2 w-100">
         <i class="bi bi-check-circle me-2"></i>Register
       </button>
     </form>

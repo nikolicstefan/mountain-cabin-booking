@@ -1,91 +1,96 @@
 <!-- Show Cabins -->
 <div *ngIf="viewMode === 'showCabins'" class="container my-4">
-  <!-- Search Fields -->
-  <div class="row mb-3">
-    <div class="col-md-6">
-      <input type="text" class="form-control" placeholder="Search by name" [formControl]="searchName">
-    </div>
-    <div class="col-md-6">
-      <input type="text" class="form-control" placeholder="Search by location" [formControl]="searchLocation">
-    </div>
-  </div>
-  <!-- Table of Cabins -->
-  <div class="table-responsive">
-    <table class="table table-hover align-middle">
-      <thead class="table-light">
-        <tr>
-          <th (click)="sort('name')" class="cursor-pointer">
-            Name
-            <i *ngIf="sortField === 'name'" class="bi"
-            [ngClass]="{'bi-arrow-up': sortOrder === 'asc', 'bi-arrow-down': sortOrder === 'desc'}"></i>
-          </th>
-          <th (click)="sort('location')" class="cursor-pointer">
-            Location
-            <i *ngIf="sortField === 'location'" class="bi"
-            [ngClass]="{'bi-arrow-up': sortOrder === 'asc', 'bi-arrow-down': sortOrder === 'desc'}"></i>
-          </th>
-          <ng-container *ngIf="currentUser$ | async as currentUser">
-            <th *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
-              Avg Rating
-            </th>
-            <th *ngIf="currentUser.type === 'owner'">
-              Actions
-            </th>
-          </ng-container>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let cabin of cabins">
-          <td>
-            <ng-container *ngIf="currentUser$ | async as currentUser; else guestName">
-              <a *ngIf="currentUser.type === 'tourist'" [routerLink]="['/tourist/cabin', cabin._id]">
-                {{cabin.name}}
-              </a>
-              <a *ngIf="currentUser.type === 'owner'" [routerLink]="['/owner/cabin', cabin._id]">
-                {{cabin.name}}
-              </a>
-              <span *ngIf="currentUser.type !== 'tourist' && currentUser.type !== 'owner'">
-                {{cabin.name}}
-              </span>
-            </ng-container>
-            <ng-template #guestName>
-              {{cabin.name}}
-            </ng-template>
-          </td>
-          <td>{{cabin.location}}</td>
-          <ng-container *ngIf="currentUser$ | async as currentUser">
-            <td *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
-              <ng-container *ngIf="cabin.avgRating !== null; else noAvgRating">
-                {{cabin.avgRating | number:'1.1-1'}}
-                <span>
-                  <i *ngFor="let star of [1,2,3,4,5]" class="bi"
-                  [ngClass]="star <= round(cabin.avgRating ?? 0)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
-                </span>
+  <div class="card shadow-sm">
+    <p class="card-header text-center bg-primary text-white h3">Cabins</p>
+    <div class="card-body">
+      <!-- Search Fields -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <input type="text" class="form-control" placeholder="Search by name" [formControl]="searchName">
+        </div>
+        <div class="col-md-6">
+          <input type="text" class="form-control" placeholder="Search by location" [formControl]="searchLocation">
+        </div>
+      </div>
+      <!-- Table of Cabins -->
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th (click)="sort('name')" class="cursor-pointer">
+                Name
+                <i *ngIf="sortField === 'name'" class="bi"
+                [ngClass]="{'bi-arrow-up': sortOrder === 'asc', 'bi-arrow-down': sortOrder === 'desc'}"></i>
+              </th>
+              <th (click)="sort('location')" class="cursor-pointer">
+                Location
+                <i *ngIf="sortField === 'location'" class="bi"
+                [ngClass]="{'bi-arrow-up': sortOrder === 'asc', 'bi-arrow-down': sortOrder === 'desc'}"></i>
+              </th>
+              <ng-container *ngIf="currentUser$ | async as currentUser">
+                <th *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
+                  Avg Rating
+                </th>
+                <th *ngIf="currentUser.type === 'owner'">
+                  Actions
+                </th>
               </ng-container>
-              <ng-template #noAvgRating></ng-template>
-            </td>
-            <td *ngIf="currentUser.type === 'owner'">
-              <!-- Update Cabin Info Button -->
-              <button class="btn btn-sm btn-primary me-2" (click)="updateCabinInfo(cabin._id!)">
-                <i class="bi bi-pencil-square me-2"></i>Update
-              </button>
-              <!-- Delete Cabin Button -->
-              <button class="btn btn-sm btn-danger" (click)="deleteCabin(cabin._id!)">
-                <i class="bi bi-trash me-2"></i>Delete
-              </button>
-            </td>
-          </ng-container>
-        </tr>
-      </tbody>
-    </table>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cabin of cabins">
+              <td>
+                <ng-container *ngIf="currentUser$ | async as currentUser; else guestName">
+                  <a *ngIf="currentUser.type === 'tourist'" [routerLink]="['/tourist/cabin', cabin._id]">
+                    {{cabin.name}}
+                  </a>
+                  <a *ngIf="currentUser.type === 'owner'" [routerLink]="['/owner/cabin', cabin._id]">
+                    {{cabin.name}}
+                  </a>
+                  <span *ngIf="currentUser.type !== 'tourist' && currentUser.type !== 'owner'">
+                    {{cabin.name}}
+                  </span>
+                </ng-container>
+                <ng-template #guestName>
+                  {{cabin.name}}
+                </ng-template>
+              </td>
+              <td>{{cabin.location}}</td>
+              <ng-container *ngIf="currentUser$ | async as currentUser">
+                <td *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
+                  <ng-container *ngIf="cabin.avgRating !== null; else noAvgRating">
+                    {{cabin.avgRating | number:'1.1-1'}}
+                    <span>
+                      <i *ngFor="let star of [1,2,3,4,5]" class="bi"
+                      [ngClass]="star <= round(cabin.avgRating ?? 0)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
+                    </span>
+                  </ng-container>
+                  <ng-template #noAvgRating></ng-template>
+                </td>
+                <td *ngIf="currentUser.type === 'owner'">
+                  <!-- Update Cabin Info Button -->
+                  <button class="btn btn-sm btn-primary me-2" (click)="updateCabinInfo(cabin._id!)">
+                    <i class="bi bi-pencil-square me-2"></i>Update
+                  </button>
+                  <!-- Delete Cabin Button -->
+                  <button class="btn btn-sm btn-danger" (click)="deleteCabin(cabin._id!)">
+                    <i class="bi bi-trash me-2"></i>Delete
+                  </button>
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
   <!-- Add New Cabin Button -->
   <ng-container *ngIf="currentUser$ | async as currentUser">
-    <div *ngIf="currentUser.type === 'owner'" class="col-md-2">
-      <button class="btn btn-primary w-100" (click)="addNewCabin()">
+    <ng-container *ngIf="currentUser.type === 'owner'">
+      <button class="btn btn-primary mt-3 w-100" (click)="addNewCabin()">
         <i class="bi bi-house-add me-2"></i>Add New Cabin
       </button>
-    </div>
+    </ng-container>
   </ng-container>
 </div>
 <!-- Add New Cabin / Update Cabin Info -->
@@ -93,8 +98,8 @@
   <div *ngIf="currentUser.type === 'owner' && (viewMode === 'addNewCabin' || viewMode === 'updateCabinInfo')"
   class="container d-flex justify-content-center mt-3">
     <div class="form-wrapper p-4 shadow rounded">
-      <h2 *ngIf="viewMode === 'addNewCabin'" class="text-center mb-4">Add New Cabin</h2>
-      <h2 *ngIf="viewMode === 'updateCabinInfo'" class="text-center mb-4">Update Cabin Info</h2>
+      <p *ngIf="viewMode === 'addNewCabin'" class="text-center mb-4 h2">Add New Cabin</p>
+      <p *ngIf="viewMode === 'updateCabinInfo'" class="text-center mb-4 h2">Update Cabin Info</p>
       <form [formGroup]="addUpdateCabinForm" (ngSubmit)="addUpdateCabin()">
         <!-- Name -->
         <div class="mb-3">
@@ -162,17 +167,17 @@
           </label>
           <input type="file" multiple id="images" class="form-control" (change)="selectImages($event)">
         </div>
-        <div class="mb-3 d-grid gap-2">
+        <div class="d-grid">
           <!-- Add New Cabin Button -->
-          <button *ngIf="viewMode === 'addNewCabin'" type="submit" class="btn btn-primary w-100">
+          <button *ngIf="viewMode === 'addNewCabin'" type="submit" class="btn btn-primary mt-2 w-100">
             <i class="bi bi-check-circle me-2"></i>Add New Cabin
           </button>
           <!-- Update Cabin Info Button -->
-          <button *ngIf="viewMode === 'updateCabinInfo'" type="submit" class="btn btn-primary w-100">
+          <button *ngIf="viewMode === 'updateCabinInfo'" type="submit" class="btn btn-primary mt-2 w-100">
             <i class="bi bi-arrow-repeat me-2"></i>Update Cabin Info
           </button>
           <!-- Show Cabins Button -->
-          <button type="button" class="btn btn-primary w-100" (click)="showCabins()">
+          <button type="button" class="btn btn-primary mt-2 w-100" (click)="showCabins()">
             <i class="bi bi-houses me-2"></i>Show Cabins
           </button>
         </div>

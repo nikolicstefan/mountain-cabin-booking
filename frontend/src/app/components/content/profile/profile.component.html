@@ -3,9 +3,7 @@
   <div class="row justify-content-center">
     <div class="col-md-6 col-lg-4">
       <div class="card shadow-sm">
-        <div class="card-header text-center bg-primary text-white">
-          <h3>Profile</h3>
-        </div>
+        <p class="card-header text-center bg-primary text-white h3">Profile</p>
         <div class="card-body text-center">
           <!-- Image -->
           <img [src]="'http://localhost:4000/uploads/users/' + user.image"
@@ -40,7 +38,7 @@
               <i class="bi bi-credit-card me-2"></i>Credit Card: {{user.creditCard}}
             </li>
           </ul>
-          <div class="mt-4 d-flex justify-content-center gap-2">
+          <div class="d-flex justify-content-center gap-2 mt-2">
             <!-- Update Profile Button -->
             <button class="btn btn-primary" (click)="updateProfile()">
               <i class="bi bi-pencil-square me-2"></i>Update Profile
@@ -58,7 +56,7 @@
 <!-- Update Profile -->
 <div *ngIf="viewMode === 'updateProfile'" class="container d-flex justify-content-center mt-3">
   <div class="form-wrapper p-4 shadow rounded">
-    <h2 class="text-center mb-4">Update Profile</h2>
+    <p class="text-center mb-4 h2">Update Profile</p>
     <form [formGroup]="updateUserForm" (ngSubmit)="updateUser()">
       <div class="row">
         <!-- Name -->
@@ -117,13 +115,13 @@
         <input type="text" id="creditCard" formControlName="creditCard"
                [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control">
       </div>
-      <div class="mb-3 d-grid gap-2">
+      <div class="d-grid">
         <!-- Update Profile Button -->
-        <button type="submit" class="btn btn-primary w-100">
+        <button type="submit" class="btn btn-primary mt-2 w-100">
           <i class="bi bi-arrow-repeat me-2"></i>Update Profile
         </button>
         <!-- Show Profile Button -->
-        <button type="button" class="btn btn-primary w-100" (click)="showProfile()">
+        <button type="button" class="btn btn-primary mt-2 w-100" (click)="showProfile()">
           <i class="bi bi-person-circle me-2"></i>Show Profile
         </button>
       </div>
