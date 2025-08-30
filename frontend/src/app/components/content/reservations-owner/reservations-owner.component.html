@@ -1,4 +1,4 @@
-<div class="container my-4">
+<div *ngIf="viewMode === 'pendingReservations'" class="container my-4">
   <div class="card shadow-sm">
     <div class="card-header text-center bg-primary text-white">
       <h3>Pending Reservations</h3>
@@ -27,8 +27,8 @@
             <td>{{ reservation.adults }}</td>
             <td>{{ reservation.children }}</td>
             <td>{{ reservation.totalPrice }} &euro;</td>
-            <td *ngIf="reservation.notes !== ''" class="text-center">
-              <a href="#" (click)="showNotes(reservation.notes); $event.preventDefault()">
+            <td class="text-center">
+              <a *ngIf="reservation.notes !== ''" href="#" (click)="showNotes(reservation.notes); $event.preventDefault()">
                 Show
               </a>
             </td>
@@ -45,4 +45,20 @@
       </table>
     </div>
   </div>
+  <button type="button" class="btn btn-primary mt-2 w-100" (click)="showCalendar()">
+    <i class="bi bi-calendar3 me-2"></i>Reservations Calendar
+  </button>
+</div>
+<div *ngIf="viewMode === 'calendar'" class="container my-4">
+  <div class="card shadow-sm">
+    <div class="card-header text-center bg-primary text-white">
+      <h3>Reservations Calendar</h3>
+    </div>
+    <div class="card-body">
+      <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary mt-2 w-100" (click)="showPendingReservations()">
+    <i class="bi bi-table me-2"></i>Pending Reservations
+  </button>
 </div>

@@ -5,7 +5,7 @@ import ReservationModel from '../models/reservation'
 import CabinModel from '../models/cabin'
 import { ServerResponse } from '../../../shared/types/server-response'
 import { Reservation } from '../../../shared/models/reservation'
-import { Cabin } from '../../../shared/models/cabin'
+import { CalendarReservation } from '../../../shared/types/calendar-reservation'
 
 const startDateInFuture: CustomValidator = (value) => {
     const startDate = new Date(value)
@@ -147,6 +147,59 @@ export class ReservationController {
         }
     }
 
+    getOwnerCalendarReservations = async (req: express.Request, res: express.Response<ServerResponse<CalendarReservation[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+            try {
+                const reservations = await ReservationModel.aggregate([{
+                    $lookup: {
+                        from: "cabins",
+                        localField: "cabin",
+                        foreignField: "_id",
+                        as: "cabin"
+                    }
+                }, {
+                    $unwind: "$cabin"
+                }, {
+                    $match: {
+                        "cabin.owner": new mongoose.Types.ObjectId(currentUser._id)
+                    }
+                }, {
+                    $project: {
+                        _id: 1,
+                        title: {
+                            $concat: ["$cabin.name", " - ", "$status"]
+                        },
+                        start: "$startDate",
+                        end: "$endDate",
+                        status: 1
+                    }
+                }])
+                return res.json({
+                    payload: reservations,
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
     checkReservationValidators = [
         body("cabin").notEmpty().withMessage("Cabin ID is required.")
         .isMongoId().withMessage("Cabin ID must be a valid MongoDB ObjectId."),
@@ -216,28 +269,24 @@ export class ReservationController {
                     const overlappingReservations = await ReservationModel.findOne({
                         cabin: newReservation.cabin,
                         status: "confirmed",
-                        $or: [
-                            {
-                                startDate: {
-                                    $gte: newReservation.startDate,
-                                    $lte: newReservation.endDate
-                                }
-                            },
-                            {
-                                endDate: {
-                                    $gte: newReservation.startDate,
-                                    $lte: newReservation.endDate
-                                }
-                            },
-                            {
-                                startDate: {
-                                    $lte: newReservation.startDate
-                                },
-                                endDate: {
-                                    $gte: newReservation.endDate
-                                }
+                        $or: [{
+                            startDate: {
+                                $gte: newReservation.startDate,
+                                $lte: newReservation.endDate
                             }
-                        ]
+                        }, {
+                            endDate: {
+                                $gte: newReservation.startDate,
+                                $lte: newReservation.endDate
+                            }
+                        }, {
+                            startDate: {
+                                $lte: newReservation.startDate
+                            },
+                            endDate: {
+                                $gte: newReservation.endDate
+                            }
+                        }]
                     })
 
                     if (overlappingReservations) {
@@ -373,6 +422,7 @@ export class ReservationController {
 
                 newReservation.tourist = currentUser._id
                 newReservation.status = "pending"
+                delete newReservation._id
 
                 await new ReservationModel(newReservation).save()
 
@@ -426,28 +476,24 @@ export class ReservationController {
                         const overlappingReservations = await ReservationModel.findOne({
                             cabin: reservation.cabin,
                             status: "confirmed",
-                            $or: [
-                                {
-                                    startDate: {
-                                        $gte: reservation.startDate,
-                                        $lte: reservation.endDate
-                                    }
-                                },
-                                {
-                                    endDate: {
-                                        $gte: reservation.startDate,
-                                        $lte: reservation.endDate
-                                    }
-                                },
-                                {
-                                    startDate: {
-                                        $lte: reservation.startDate
-                                    },
-                                    endDate: {
-                                        $gte: reservation.endDate
-                                    }
+                            $or: [{
+                                startDate: {
+                                    $gte: reservation.startDate,
+                                    $lte: reservation.endDate
                                 }
-                            ]
+                            }, {
+                                endDate: {
+                                    $gte: reservation.startDate,
+                                    $lte: reservation.endDate
+                                }
+                            }, {
+                                startDate: {
+                                    $lte: reservation.startDate
+                                },
+                                endDate: {
+                                    $gte: reservation.endDate
+                                }
+                            }]
                         })
 
                         if (overlappingReservations) {
