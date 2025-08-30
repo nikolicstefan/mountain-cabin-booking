@@ -7,6 +7,8 @@ import authRouter from './routers/auth.router'
 import userRouter from './routers/user.router'
 import cabinRouter from './routers/cabin.router'
 import reservationRouter from './routers/reservation.router'
+import { startArchiveReservationsJob } from './jobs/reservations.jobs'
+import { startRejectExpiredPendingReservationsJob } from './jobs/reservations.jobs'
 
 const app = express()
 
@@ -35,6 +37,9 @@ mongoose.connect("mongodb://localhost:27017/mountain-cabin-db")
 const connection = mongoose.connection
 connection.once("open", () => {
     console.log("Database connected")
+    // start cron jobs
+    startArchiveReservationsJob()
+    startRejectExpiredPendingReservationsJob()
 })
 
 const router = express.Router()
