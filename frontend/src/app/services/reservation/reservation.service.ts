@@ -16,6 +16,12 @@ export class ReservationService {
     return this.http.get<ServerResponse<number>>(`${this.url}/get-total-reservations-in-last-days?days=${days}`)
   }
 
+  getOwnerPendingReservations() {
+    return this.http.get<ServerResponse<Reservation[]>>(`${this.url}/get-owner-pending-reservations`, {
+      withCredentials: true
+    })
+  }
+
   checkReservation(reservation: Reservation) {
     const payload = reservation
     return this.http.post<ServerResponse<string[]>>(`${this.url}/check-reservation`, payload, {
@@ -26,6 +32,19 @@ export class ReservationService {
   addReservation(reservation: Reservation) {
     const payload = reservation
     return this.http.post<ServerResponse<string[]>>(`${this.url}/add-reservation`, payload, {
+      withCredentials: true
+    })
+  }
+
+  confirmPendingReservation(reservationId: string) {
+    return this.http.get<ServerResponse<null>>(`${this.url}/confirm-pending-reservation/${reservationId}`, {
+      withCredentials: true
+    })
+  }
+
+  rejectPendingReservation(reservationId: string, rejectionReason: string) {
+    const payload = { rejectionReason }
+    return this.http.post<ServerResponse<null>>(`${this.url}/reject-pending-reservation/${reservationId}`, payload, {
       withCredentials: true
     })
   }

@@ -5,6 +5,7 @@ export interface Review {
 
 export class Reservation {
 
+  _id?: string = ""
   cabin: string = "" // mongoose.Types.ObjectId as string
   tourist: string = "" // mongoose.Types.ObjectId as string
   status: string = ""
@@ -21,6 +22,8 @@ export class Reservation {
     comment: ""
   }
   rejectionReason: string = ""
+  cabinName?: string = ""
+  touristUsername?: string = ""
 
   constructor(data?: Partial<Reservation>) {
     Object.assign(this, data)

@@ -7,12 +7,24 @@ reservationRouter.route("/get-total-reservations-in-last-days").get(
     (req, res) => new ReservationController().getTotalReservationsInLastDays(req, res)
 )
 
+reservationRouter.route("/get-owner-pending-reservations").get(
+    (req, res) => new ReservationController().getOwnerPendingReservations(req, res)
+)
+
 reservationRouter.route("/check-reservation").post(
     ...new ReservationController().checkReservation
 )
 
 reservationRouter.route("/add-reservation").post(
     ...new ReservationController().addReservation
+)
+
+reservationRouter.route("/confirm-pending-reservation/:reservationId").get(
+    (req, res) => new ReservationController().confirmPendingReservation(req, res)
+)
+
+reservationRouter.route("/reject-pending-reservation/:reservationId").post(
+    (req, res) => new ReservationController().rejectPendingReservation(req, res)
 )
 
 export default reservationRouter

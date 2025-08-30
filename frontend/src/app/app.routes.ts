@@ -12,6 +12,7 @@ import { ProfileComponent } from './components/content/profile/profile.component
 import { AdminComponent } from './components/content/admin/admin.component';
 import { CabinsComponent } from './components/content/cabins/cabins.component';
 import { CabinComponent } from './components/content/cabin/cabin.component';
+import { ReservationsOwnerComponent } from './components/content/reservations-owner/reservations-owner.component';
 
 export const routes: Routes = [
   { path: "", component: HomepageComponent },
@@ -29,6 +30,7 @@ export const routes: Routes = [
   { path: "owner/profile", component: ProfileComponent, canActivate: [ownerGuard] },
   { path: "owner/cabins", component: CabinsComponent, canActivate: [ownerGuard] },
   { path: "owner/cabin/:cabin-id", component: CabinComponent, canActivate: [ownerGuard] },
+  { path: "owner/reservations", component: ReservationsOwnerComponent, canActivate: [ownerGuard] },
 
   { path: "admin", component: AdminComponent, canActivate: [adminGuard] },
 

@@ -1,9 +1,11 @@
 import express from 'express'
 import { body, CustomValidator, validationResult } from 'express-validator'
+import mongoose from 'mongoose'
 import ReservationModel from '../models/reservation'
 import CabinModel from '../models/cabin'
 import { ServerResponse } from '../../../shared/types/server-response'
 import { Reservation } from '../../../shared/models/reservation'
+import { Cabin } from '../../../shared/models/cabin'
 
 const startDateInFuture: CustomValidator = (value) => {
     const startDate = new Date(value)
@@ -63,6 +65,83 @@ export class ReservationController {
             console.error(err)
             return res.json({
                 message: "Internal server error.",
+                success: false
+            })
+        }
+    }
+
+    getOwnerPendingReservations = async (req: express.Request, res: express.Response<ServerResponse<Reservation[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+            try {
+                const reservations = await ReservationModel.aggregate([{
+                    $match: {
+                        status: "pending"
+                    }
+                }, {
+                    $lookup: {
+                        from: "cabins",
+                        localField: "cabin",
+                        foreignField: "_id",
+                        as: "cabin"
+                    }
+                }, {
+                    $unwind: "$cabin"
+                }, {
+                    $match: {
+                        "cabin.owner": new mongoose.Types.ObjectId(currentUser._id)
+                    }
+                }, {
+                    $lookup: {
+                        from: "users",
+                        localField: "tourist",
+                        foreignField: "_id",
+                        as: "tourist"
+                    }
+                }, {
+                    $unwind: "$tourist"
+                }, {
+                    $sort: {
+                        createdAt: -1
+                    }
+                }, {
+                    $addFields: {
+                        cabinName: "$cabin.name",
+                        touristUsername: "$tourist.username"
+                    }
+                }, {
+                    $project: {
+                        _id: 1,
+                        startDate: 1,
+                        endDate: 1,
+                        adults: 1,
+                        children: 1,
+                        totalPrice: 1,
+                        notes: 1,
+                        cabinName: 1,
+                        touristUsername: 1
+                    }
+                }])
+                return res.json({
+                    payload: reservations,
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
                 success: false
             })
         }
@@ -136,17 +215,17 @@ export class ReservationController {
 
                     const overlappingReservations = await ReservationModel.findOne({
                         cabin: newReservation.cabin,
-                        status: "active",
+                        status: "confirmed",
                         $or: [
                             {
                                 startDate: {
                                     $gte: newReservation.startDate,
-                                    $lt: newReservation.endDate
+                                    $lte: newReservation.endDate
                                 }
                             },
                             {
                                 endDate: {
-                                    $gt: newReservation.startDate,
+                                    $gte: newReservation.startDate,
                                     $lte: newReservation.endDate
                                 }
                             },
@@ -317,5 +396,163 @@ export class ReservationController {
     }
 
     addReservation = [this.addReservationValidators, this.addReservationHandler]
+
+    confirmPendingReservation = async (req: express.Request, res: express.Response<ServerResponse<null>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+
+            const reservationId = req.params.reservationId
+
+            try {
+                const reservation = await ReservationModel.findById(reservationId)
+
+                if (reservation) {
+                    const cabin = await CabinModel.findById(reservation.cabin)
+
+                    if (cabin) {
+                        if (cabin.owner?.toString() !== currentUser._id) {
+                            return res.json({
+                                message: "Not owner of this cabin.",
+                                success: false
+                            })
+                        }
+
+                        const overlappingReservations = await ReservationModel.findOne({
+                            cabin: reservation.cabin,
+                            status: "confirmed",
+                            $or: [
+                                {
+                                    startDate: {
+                                        $gte: reservation.startDate,
+                                        $lte: reservation.endDate
+                                    }
+                                },
+                                {
+                                    endDate: {
+                                        $gte: reservation.startDate,
+                                        $lte: reservation.endDate
+                                    }
+                                },
+                                {
+                                    startDate: {
+                                        $lte: reservation.startDate
+                                    },
+                                    endDate: {
+                                        $gte: reservation.endDate
+                                    }
+                                }
+                            ]
+                        })
+
+                        if (overlappingReservations) {
+                            return res.json({
+                                message: "Cabin is already reserved for selected days.",
+                                success: false
+                            })
+                        }
+
+                        reservation.status = "confirmed"
+                        
+                        await reservation.save()
+
+                        return res.json({
+                            message: "Reservation confirmed.",
+                            success: true
+                        })
+                    } else {
+                        return res.json({
+                            message: "Cabin not found.",
+                            success: false
+                        })
+                    }
+                } else {
+                    return res.json({
+                        message: "Reservation not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    rejectPendingReservation = async (req: express.Request, res: express.Response<ServerResponse<null>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+
+            const reservationId = req.params.reservationId
+            const { rejectionReason } = req.body
+
+            try {
+                const reservation = await ReservationModel.findById(reservationId)
+
+                if (reservation) {
+                    const cabin = await CabinModel.findById(reservation.cabin)
+
+                    if (cabin) {
+                        if (cabin.owner?.toString() !== currentUser._id) {
+                            return res.json({
+                                message: "Not owner of this cabin.",
+                                success: false
+                            })
+                        }
+
+                        reservation.status = "rejected"
+                        reservation.rejectionReason = rejectionReason
+                        
+                        await reservation.save()
+
+                        return res.json({
+                            message: "Reservation rejected.",
+                            success: true
+                        })
+                    } else {
+                        return res.json({
+                            message: "Cabin not found.",
+                            success: false
+                        })
+                    }
+                } else {
+                    return res.json({
+                        message: "Reservation not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
 
 }
