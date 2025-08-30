@@ -1,6 +1,45 @@
 import express from 'express'
+import { body, CustomValidator, validationResult } from 'express-validator'
 import ReservationModel from '../models/reservation'
+import CabinModel from '../models/cabin'
 import { ServerResponse } from '../../../shared/types/server-response'
+import { Reservation } from '../../../shared/models/reservation'
+
+const startDateInFuture: CustomValidator = (value) => {
+    const startDate = new Date(value)
+    const now = new Date()
+    if (startDate <= now) {
+        throw new Error("Start date must be in the future.")
+    }
+    return true
+}
+
+const startDateCheckIn: CustomValidator = (value) => {
+    const startDate = new Date(value)
+    const hours = startDate.getHours()
+    if (hours < 14) {
+        throw new Error("Check-in can be from 2 pm onwards.")
+    }
+    return true
+}
+
+const endDateCheckOut: CustomValidator = (value) => {
+    const endDate = new Date(value)
+    const hours = endDate.getHours()
+    if (hours >= 10) {
+        throw new Error("Check-out must be before 10 am.")
+    }
+    return true
+}
+
+const startDateBeforeEndDate: CustomValidator = (value, { req }) => {
+    const startDate = new Date(req.body.startDate)
+    const endDate = new Date(value)
+    if (startDate >= endDate) {
+        throw new Error("Start date must be before end date.")
+    }
+    return true
+}
 
 export class ReservationController {
 
@@ -11,7 +50,7 @@ export class ReservationController {
             const fromDate = new Date(Date.now() - millis)
 
             const total = await ReservationModel.countDocuments({
-                startDate: {
+                createdAt: {
                     $gte: fromDate
                 }
             })
@@ -28,5 +67,255 @@ export class ReservationController {
             })
         }
     }
+
+    checkReservationValidators = [
+        body("cabin").notEmpty().withMessage("Cabin ID is required.")
+        .isMongoId().withMessage("Cabin ID must be a valid MongoDB ObjectId."),
+
+        body("startDate").notEmpty().withMessage("Start date is required.")
+        .isISO8601().withMessage("Start date must be a valid date.")
+        .custom(startDateInFuture)
+        .custom(startDateCheckIn),
+
+        body("endDate").notEmpty().withMessage("End date is required.")
+        .isISO8601().withMessage("End date must be a valid date.")
+        .custom(endDateCheckOut)
+        .custom(startDateBeforeEndDate),
+
+        body("adults").notEmpty().withMessage("Number of adults is required.")
+        .isInt({
+            min: 1
+        }).withMessage("There must be at least 1 adult."),
+
+        body("children").notEmpty().withMessage("Number of children is required.")
+        .isInt({
+            min: 0
+        }).withMessage("Number of children must be a positive number.")
+    ]
+
+    checkReservationHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "tourist") {
+                return res.json({
+                    message: "User is not a tourist.",
+                    success: false
+                })
+            }
+
+            const newReservation: Reservation = {
+                ...req.body,
+                startDate: new Date(req.body.startDate),
+                endDate: new Date(req.body.endDate)
+            }
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Reservation check unsuccessful.",
+                    success: false
+                })
+            }
+
+            try {
+                const cabin = await CabinModel.findById(newReservation.cabin)
+
+                if (cabin) {
+                    if (cabin.isBlocked && cabin.blockedUntil && newReservation.startDate <= cabin.blockedUntil) {
+                        return res.json({
+                            message: "Cabin is not available for selected dates.",
+                            success: false
+                        })
+                    }
+
+                    const overlappingReservations = await ReservationModel.findOne({
+                        cabin: newReservation.cabin,
+                        status: "active",
+                        $or: [
+                            {
+                                startDate: {
+                                    $gte: newReservation.startDate,
+                                    $lt: newReservation.endDate
+                                }
+                            },
+                            {
+                                endDate: {
+                                    $gt: newReservation.startDate,
+                                    $lte: newReservation.endDate
+                                }
+                            },
+                            {
+                                startDate: {
+                                    $lte: newReservation.startDate
+                                },
+                                endDate: {
+                                    $gte: newReservation.endDate
+                                }
+                            }
+                        ]
+                    })
+
+                    if (overlappingReservations) {
+                        return res.json({
+                            message: "Cabin is already reserved for selected days.",
+                            success: false
+                        })
+                    }
+
+                    const oneDay = 24 * 60 * 60 * 1000
+                    let currentDate = newReservation.startDate
+                    let totalPrice = 0
+
+                    while (currentDate < newReservation.endDate) {
+                        const month = currentDate.getMonth() + 1
+                        const price = (month >= 5 && month <= 8)? cabin.price!.summer : cabin.price!.winter
+
+                        if (price === null) {
+                            return res.json({
+                                message: "Cabin price is missing.",
+                                success: false
+                            })
+                        }
+
+                        totalPrice += price!
+                        currentDate = new Date(currentDate.getTime() + oneDay)
+                    }
+
+                    return res.json({
+                        payload: [totalPrice.toString()],
+                        success: true
+                    })
+                } else {
+                    return res.json({
+                        message: "Cabin not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    checkReservation = [this.checkReservationValidators, this.checkReservationHandler]
+
+    addReservationValidators = [
+        body("cabin").notEmpty().withMessage("Cabin ID is required.")
+        .isMongoId().withMessage("Cabin ID must be a valid MongoDB ObjectId."),
+
+        body("startDate").notEmpty().withMessage("Start date is required.")
+        .isISO8601().withMessage("Start date must be a valid date.")
+        .custom(startDateCheckIn),
+
+        body("endDate").notEmpty().withMessage("End date is required.")
+        .isISO8601().withMessage("End date must be a valid date.")
+        .custom(endDateCheckOut)
+        .custom(startDateBeforeEndDate),
+
+        body("adults").notEmpty().withMessage("Number of adults is required.")
+        .isInt({
+            min: 1
+        }).withMessage("There must be at least 1 adult."),
+
+        body("children").notEmpty().withMessage("Number of children is required.")
+        .isInt({
+            min: 0
+        }).withMessage("Number of children must be a positive number."),
+
+        body("totalPrice").notEmpty().withMessage("Total price is required.")
+        .isFloat({
+            min: 0
+        }).withMessage("Total price must be a positive number."),
+
+        body("creditCard").notEmpty().withMessage("Credit card number is required.")
+        .matches(/^(300|301|302|303)\d{12}$|^(36|38)\d{13}$|^(51|52|53|54|55)\d{14}$|^(4539|4556|4916|4532|4929|4485|4716)\d{12}$/)
+        .withMessage("Credit card number must be valid."),
+
+        body("notes").optional()
+        .isLength({
+            max: 500
+        }).withMessage("Notes cannot exceed 500 characters.")
+    ]
+
+    addReservationHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "tourist") {
+                return res.json({
+                    message: "User is not a tourist.",
+                    success: false
+                })
+            }
+
+            const newReservation: Reservation = {
+                ...req.body,
+                startDate: new Date(req.body.startDate),
+                endDate: new Date(req.body.endDate)
+            }
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Adding new reservation unsuccessful.",
+                    success: false
+                })
+            }
+
+            try {
+                const cabin = await CabinModel.findById(newReservation.cabin)
+
+                if (!cabin) {
+                    return res.json({
+                        message: "Cabin not found.",
+                        success: false
+                    })
+                }
+
+                newReservation.tourist = currentUser._id
+                newReservation.status = "pending"
+
+                await new ReservationModel(newReservation).save()
+
+                return res.json({
+                    message: "Reservation is pending approval.",
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    addReservation = [this.addReservationValidators, this.addReservationHandler]
 
 }

@@ -1,4 +1,3 @@
-import { kMaxLength } from 'buffer'
 import mongoose from 'mongoose'
 
 const Schema = mongoose.Schema
@@ -6,7 +5,7 @@ const Schema = mongoose.Schema
 let Reservation = new Schema({
     cabin: { type: mongoose.Schema.Types.ObjectId, ref: "CabinModel" },
     tourist: { type: mongoose.Schema.Types.ObjectId, ref: "UserModel" },
-    createdAt: { type: Date },
+    status: { type: String },
     startDate: { type: Date },
     endDate: { type: Date },
     adults: { type: Number },
@@ -14,11 +13,13 @@ let Reservation = new Schema({
     totalPrice: { type: Number },
     creditCard: { type: String },
     notes: { type: String },
-    status: { type: String },
     review: {
         rating: { type: Number },
         comment: { type: String },
-    }
+    },
+    rejectionReason: { type: String }
+}, {
+    timestamps: true
 })
 
 export default mongoose.model("ReservationModel", Reservation, "reservations")

@@ -6,3 +6,7 @@
   max-height: 300px;
   object-fit: cover;
 }
+
+.small-icon {
+  font-size: 0.8rem;
+}

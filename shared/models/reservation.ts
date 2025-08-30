@@ -1,12 +1,13 @@
 export interface Review {
-  rating: number
+  rating: number | null
   comment: string
 }
 
 export class Reservation {
 
   cabin: string = "" // mongoose.Types.ObjectId as string
-  tourist: string = "" // mongoose.Types.ObjectId as string,
+  tourist: string = "" // mongoose.Types.ObjectId as string
+  status: string = ""
   createdAt: Date = new Date()
   startDate: Date = new Date()
   endDate: Date = new Date()
@@ -15,11 +16,11 @@ export class Reservation {
   totalPrice: number = 0
   creditCard: string = ""
   notes: string = ""
-  status: string = ""
   review: Review = {
-    rating: 0,
+    rating: null,
     comment: ""
   }
+  rejectionReason: string = ""
 
   constructor(data?: Partial<Reservation>) {
     Object.assign(this, data)

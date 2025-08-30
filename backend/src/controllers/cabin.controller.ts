@@ -100,12 +100,19 @@ export class CabinController {
     }
 
     getMyCabins = async (req: express.Request, res: express.Response<ServerResponse<Cabin[]>>) => {
-        const owner = req.session.user
-        if (owner) {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+
             try {
                 const cabins = await CabinModel.aggregate([{
                     $match: {
-                        owner: new mongoose.Types.ObjectId(owner._id)
+                        owner: new mongoose.Types.ObjectId(currentUser._id)
                     }
                 }, {
                     $lookup: {
@@ -141,7 +148,7 @@ export class CabinController {
             }
         } else {
             return res.json({
-                message: "Owner not logged in.",
+                message: "Not logged in.",
                 success: false
             })
         }
@@ -230,8 +237,15 @@ export class CabinController {
     ]
 
     addCabinHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
-        const owner = req.session.user
-        if (owner) {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+
             let newCabin: Cabin = { ...req.body.cabin }
             let errors: string[] = []
 
@@ -253,7 +267,7 @@ export class CabinController {
             }
 
             try {
-                newCabin.owner = owner._id
+                newCabin.owner = currentUser._id
 
                 if (req.files && req.files.length && newCabin.images[0] === "selected") {
                     newCabin.images.pop()
@@ -279,7 +293,7 @@ export class CabinController {
             }
         } else {
             return res.json({
-                message: "Owner not logged in.",
+                message: "Not logged in.",
                 success: false
             })
         }
@@ -290,6 +304,13 @@ export class CabinController {
     updateCabinHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
         const currentUser = req.session.user
         if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+
             const cabinId = req.params.cabinId
             let newCabin: Cabin = { ...req.body.cabin }
             let errors: string[] = []
@@ -372,6 +393,13 @@ export class CabinController {
     deleteCabin = async (req: express.Request, res: express.Response<ServerResponse<null>>) => {
         const currentUser = req.session.user
         if (currentUser) {
+            if (currentUser.type !== "owner") {
+                return res.json({
+                    message: "User is not an owner.",
+                    success: false
+                })
+            }
+
             const cabinId = req.params.cabinId
             try {
                 const cabin = await CabinModel.findById(cabinId)

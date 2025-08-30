@@ -1,4 +1,5 @@
-<div class="container my-4">
+<!-- Show Cabin -->
+<div *ngIf="viewMode === 'showCabin'" class="container my-4">
   <div class="row justify-content-center">
     <div class="col-md-6 col-lg-4">
       <div class="card shadow-sm">
@@ -25,11 +26,11 @@
               <ul class="list-group list-group-flush ms-4 mt-2">
                 <!-- Summer Price -->
                 <li *ngIf="cabin.price.summer" class="list-group-item p-1 border-0">
-                  <i class="bi bi-sun me-2"></i>In Summer: {{cabin.price.summer}}
+                  <i class="bi bi-sun me-2"></i>In Summer: {{cabin.price.summer}} &euro;
                 </li>
                 <!-- Winter Price -->
                 <li *ngIf="cabin.price.winter" class="list-group-item p-1 border-0">
-                  <i class="bi bi-snow me-2"></i>In Winter: {{cabin.price.winter}}
+                  <i class="bi bi-snow me-2"></i>In Winter: {{cabin.price.winter}} &euro;
                 </li>
               </ul>
             </li>
@@ -69,8 +70,147 @@
               </div>
             </li>
           </ul>
+          <ng-container *ngIf="currentUser$ | async as currentUser">
+            <div *ngIf="currentUser.type === 'tourist'" class="mt-4 d-flex justify-content-center">
+              <!-- Reserve Button -->
+              <button class="btn btn-primary w-100" (click)="reserveCabin()">
+                <i class="bi bi-journal-plus me-2"></i>Reserve
+              </button>
+            </div>
+          </ng-container>
         </div>
       </div>
     </div>
   </div>
 </div>
+<!-- Reservation Step 1 -->
+<ng-container *ngIf="currentUser$ | async as currentUser">
+  <div *ngIf="currentUser.type === 'tourist' && viewMode === 'reservationStep1'"
+  class="container d-flex justify-content-center mt-3">
+    <div class="form-wrapper p-4 shadow rounded">
+      <h2 class="text-center mb-4">Reserve Cabin</h2>
+      <form [formGroup]="addReservationForm">
+        <!-- Cabin Name -->
+        <div class="mb-2">
+          <label class="form-label">
+            <i class="bi bi-house-heart me-2"></i>Cabin
+            <br>
+            <div class="mt-2">{{cabin.name}}</div>
+          </label>
+        </div>
+        <!-- Start Date -->
+        <div class="mb-3">
+          <label for="startDate" class="form-label">
+            <i class="bi bi-calendar-check me-2"></i>Start Date
+          </label>
+          <input type="datetime-local" id="startDate" formControlName="startDate"
+          [ngClass]="{'is-invalid': isInvalid('startDate')}" class="form-control" required>
+        </div>
+        <!-- End Date -->
+        <div class="mb-3">
+          <label for="endDate" class="form-label">
+            <i class="bi bi-calendar-x me-2"></i>End Date
+          </label>
+          <input type="datetime-local" id="endDate" formControlName="endDate"
+          [ngClass]="{'is-invalid': isInvalid('endDate')}" class="form-control" required>
+        </div>
+        <!-- Number of Adults -->
+        <div class="mb-3">
+          <label for="adults" class="form-label">
+            <i class="bi bi-people-fill me-2"></i>Number of Adults
+          </label>
+          <input type="number" id="adults" formControlName="adults"
+          [ngClass]="{'is-invalid': isInvalid('adults')}" class="form-control" required>
+        </div>
+        <!-- Number of Children -->
+        <div class="mb-3">
+          <label for="children" class="form-label">
+            <i class="bi bi-person-arms-up small-icon me-2"></i>Number of Children
+          </label>
+          <input type="number" id="children" formControlName="children"
+          [ngClass]="{'is-invalid': isInvalid('children')}" class="form-control" required>
+        </div>
+        <div class="d-flex gap-2">
+          <!-- Cancel Button -->
+          <button type="button" class="btn btn-danger w-100" (click)="showCabin()">
+            <i class="bi bi-x-circle me-2"></i>Cancel
+          </button>
+          <!-- Show Cabins Button -->
+          <button type="button" class="btn btn-success w-100" (click)="checkReservation()">
+            <i class="bi bi-arrow-right-circle me-2"></i>Next
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-container>
+<!-- Reservation Step 2 -->
+<ng-container *ngIf="currentUser$ | async as currentUser">
+  <div *ngIf="currentUser.type === 'tourist' && viewMode === 'reservationStep2'"
+  class="container d-flex justify-content-center mt-3">
+    <div class="form-wrapper p-4 shadow rounded">
+      <h2 class="text-center mb-4">Reserve Cabin</h2>
+        <ul class="list-group list-group-flush text-start">
+          <!-- Cabin Name -->
+          <li class="list-group-item">
+            <i class="bi bi-house-heart me-2"></i>Cabin: {{cabin.name}}
+          </li>
+          <!-- Start Date -->
+          <li class="list-group-item">
+            <i class="bi bi-calendar-check me-2"></i>Start Date:
+            {{addReservationForm.get("startDate")!.value | date: "dd/MM/yyyy HH:mm"}}
+          </li>
+          <!-- End Date -->
+          <li class="list-group-item">
+            <i class="bi bi-calendar-x me-2"></i>End Date:
+            {{addReservationForm.get("endDate")!.value | date: "dd/MM/yyyy HH:mm"}}
+          </li>
+          <!-- Number of Adults -->
+          <li class="list-group-item">
+            <i class="bi bi-people-fill me-2"></i>Number of Adults: {{addReservationForm.get("adults")!.value}}
+          </li>
+          <!-- Number of Children -->
+          <li class="list-group-item">
+            <i class="bi bi-person-arms-up small-icon me-2"></i>Number of Children: {{addReservationForm.get("children")!.value}}
+          </li>
+        </ul>
+      <h4 class="text-center mb-4">Payment</h4>
+      <form [formGroup]="addReservationForm">
+        <ul class="list-group list-group-flush text-start">
+          <!-- Total Price -->
+          <li class="list-group-item">
+            <label class="form-label">
+              <i class="bi bi-cash-coin me-2"></i>Total Price: {{addReservationForm.get("totalPrice")!.value}} &euro;
+            </label>
+          </li>
+          <!-- Credit Card -->
+          <li class="list-group-item">
+            <label for="creditCard" class="form-label">
+              <i class="bi bi-credit-card me-2"></i>Credit Card
+            </label>
+            <input type="text" id="creditCard" formControlName="creditCard"
+            [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control" required>
+          </li>
+          <!-- Notes -->
+          <li class="list-group-item">
+            <label for="notes" class="form-label">
+              <i class="bi bi-pencil-square me-2"></i>Notes
+            </label>
+            <textarea id="notes" formControlName="notes" [ngClass]="{'is-invalid': isInvalid('notes')}"
+            class="form-control" rows="3" maxlength="500">
+            </textarea>
+        </ul>
+        <div class="d-flex gap-2">
+          <!-- Cancel Button -->
+          <button type="button" class="btn btn-danger w-100" (click)="showCabin()">
+            <i class="bi bi-x-circle me-2"></i>Cancel
+          </button>
+          <!-- Show Cabins Button -->
+          <button type="button" class="btn btn-success w-100" (click)="addReservation()">
+            <i class="bi bi-check-circle me-2"></i>Next
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-container>

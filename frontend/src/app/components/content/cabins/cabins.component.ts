@@ -43,7 +43,7 @@ export class CabinsComponent implements OnInit {
   viewMode: "showCabins" | "addNewCabin" | "updateCabinInfo" = "showCabins"
   allCabins: Cabin[] = []
   cabins: Cabin[] = []
-  currentCabin: Cabin = new Cabin()
+  cabin: Cabin = new Cabin()
 
   sortField: "name" | "location" | null = null
   sortOrder: "asc" | "desc" | null = null
@@ -115,9 +115,9 @@ export class CabinsComponent implements OnInit {
     this.cabinService.getCabin(cabinId).subscribe({
       next: (res) => {
         if (res.success && res.payload) {
-          this.currentCabin = res.payload
+          this.cabin = res.payload
           this.resetUpdateCabinForm()
-          this.initMap(this.currentCabin.coordinates.latitude, this.currentCabin.coordinates.longitude)
+          this.initMap(this.cabin.coordinates.latitude, this.cabin.coordinates.longitude)
         }
       },
       error: (err) => {
@@ -203,12 +203,12 @@ export class CabinsComponent implements OnInit {
 
   private resetUpdateCabinForm() {
     this.addUpdateCabinForm = this.formBuilder.group({
-      name: [this.currentCabin.name],
-      location: [this.currentCabin.location],
-      services: [this.currentCabin.services],
-      summerPrice: [this.currentCabin.price.summer], // price.summer
-      winterPrice: [this.currentCabin.price.winter], // price.winter
-      phone: [this.currentCabin.phone, validatorPhoneNumberRS]
+      name: [this.cabin.name],
+      location: [this.cabin.location],
+      services: [this.cabin.services],
+      summerPrice: [this.cabin.price.summer], // price.summer
+      winterPrice: [this.cabin.price.winter], // price.winter
+      phone: [this.cabin.phone, validatorPhoneNumberRS]
     })
 
     this.selectedImages = {
@@ -216,8 +216,8 @@ export class CabinsComponent implements OnInit {
     }
 
     this.selectedCoordinates = {
-      latitude: this.currentCabin.coordinates.latitude,
-      longitude: this.currentCabin.coordinates.longitude
+      latitude: this.cabin.coordinates.latitude,
+      longitude: this.cabin.coordinates.longitude
     }
   }
 
@@ -343,11 +343,11 @@ export class CabinsComponent implements OnInit {
           }
         })
       } else if (this.viewMode === "updateCabinInfo") {
-        this.cabinService.updateCabin(this.currentCabin._id!, formData).subscribe({
+        this.cabinService.updateCabin(this.cabin._id!, formData).subscribe({
           next: (res) => {
             if (res.success) {
               alert(res.message)
-              this.currentCabin = new Cabin()
+              this.cabin = new Cabin()
               this.showCabins()
             } else if (res.payload) {
               let errors = [res.message, ...res.payload].join('\n')

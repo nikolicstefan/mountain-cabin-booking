@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ServerResponse } from '../../../../../shared/types/server-response';
+import { Reservation } from '../../../../../shared/models/reservation';
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +14,20 @@ export class ReservationService {
 
   getTotalReservationsInLastDays(days: number) {
     return this.http.get<ServerResponse<number>>(`${this.url}/get-total-reservations-in-last-days?days=${days}`)
+  }
+
+  checkReservation(reservation: Reservation) {
+    const payload = reservation
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/check-reservation`, payload, {
+      withCredentials: true
+    })
+  }
+
+  addReservation(reservation: Reservation) {
+    const payload = reservation
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/add-reservation`, payload, {
+      withCredentials: true
+    })
   }
 
 }
