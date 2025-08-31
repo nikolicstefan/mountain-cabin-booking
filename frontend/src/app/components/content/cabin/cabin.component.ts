@@ -14,7 +14,7 @@ import { validatorEndDateCheckOut } from '../../../validators/end-date-check-out
 import { validatorStartDateBeforeEndDate } from '../../../validators/start-date-before-end-date';
 import { utilIsInvalid } from '../../../utils/auth.utils';
 import { Cabin } from '../../../../../../shared/models/cabin';
-import { Reservation } from '../../../../../../shared/models/reservation';
+import { Reservation, Review } from '../../../../../../shared/models/reservation';
 import { User } from '../../../../../../shared/models/user';
 import { CurrentUser } from '../../../../../../shared/types/current-user';
 
@@ -52,6 +52,9 @@ export class CabinComponent implements OnInit {
 
   map!: L.Map
 
+  reviews: Review[] = []
+  currentReviewIndex = 0
+
   addReservationForm!: FormGroup
   reservation: Reservation = new Reservation()
 
@@ -69,6 +72,7 @@ export class CabinComponent implements OnInit {
     this.currentUser$ = this.authService.currentUser$
     this.loadUser()
     this.loadCabin()
+    this.loadReviews()
   }
 
   private loadUser() {
@@ -95,6 +99,20 @@ export class CabinComponent implements OnInit {
               this.initMap(this.cabin.coordinates.latitude!, this.cabin.coordinates.longitude!)
             }, 50)
           }
+        }
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
+  }
+
+  private loadReviews() {
+    this.cabinService.getCabinReviews(this.cabinId!).subscribe({
+      next: (res) => {
+        if (res.success && res.payload) {
+          this.reviews = res.payload
+          this.currentReviewIndex = 0
         }
       },
       error: (err) => {
@@ -157,6 +175,30 @@ export class CabinComponent implements OnInit {
 
   isInvalid(controlName: string): boolean {
     return utilIsInvalid(this.addReservationForm, controlName)
+  }
+
+  round(value: number) {
+    return Math.round(value)
+  }
+
+  previousReview() {
+    if (this.reviews.length > 0) {
+      this.currentReviewIndex = (this.currentReviewIndex - 1 + this.reviews.length) % this.reviews.length
+    }
+  }
+
+  nextReview() {
+    if (this.reviews.length > 0) {
+      this.currentReviewIndex = (this.currentReviewIndex + 1) % this.reviews.length
+    }
+  }
+
+  currentReview(): Review | null {
+    if (this.reviews.length > 0) {
+      return this.reviews[this.currentReviewIndex]
+    } else {
+      return null
+    }
   }
 
   showCabin() {

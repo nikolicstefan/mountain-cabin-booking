@@ -1,13 +1,14 @@
 import express from 'express'
 import { body, validationResult } from 'express-validator'
-import mongoose from 'mongoose'
+import mongoose, { Mongoose } from 'mongoose'
 import multer from 'multer'
 import path from 'path'
 import { mkdir, unlink } from 'fs/promises'
 import CabinModel from '../models/cabin'
+import ReservationModel from '../models/reservation'
 import { Cabin } from '../../../shared/models/cabin'
+import { Review } from '../../../shared/models/reservation'
 import { ServerResponse } from '../../../shared/types/server-response'
-import reservation from '../models/reservation'
 
 const uploadsDir = path.join(process.cwd(), "uploads/cabins")
 
@@ -109,7 +110,6 @@ export class CabinController {
                     success: false
                 })
             }
-
             try {
                 const cabins = await CabinModel.aggregate([{
                     $match: {
@@ -164,7 +164,6 @@ export class CabinController {
                     success: false
                 })
             }
-
             try {
                 const cabins = await CabinModel.aggregate([{
                     $lookup: {
@@ -242,7 +241,6 @@ export class CabinController {
                         ownerUsername: 1
                     }
                 }])
-                
                 return res.json({
                     payload: cabins,
                     success: true
@@ -263,24 +261,84 @@ export class CabinController {
     }
 
     getCabin = async (req: express.Request, res: express.Response) => {
-        const { cabinId } = req.params
-        try {
-            const cabin = await CabinModel.findById(cabinId).lean()
-            if (cabin) {
+        const currentUser = req.session.user
+        if (currentUser) {
+            const { cabinId } = req.params
+            try {
+                const cabin = await CabinModel.findById(cabinId).lean()
+                if (cabin) {
+                    return res.json({
+                        payload: cabin,
+                        success: true
+                    })
+                } else {
+                    return res.json({
+                        message: "Cabin not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
                 return res.json({
-                    payload: cabin,
-                    success: true
-                })
-            } else {
-                return res.json({
-                    message: "Cabin not found.",
+                    message: "Internal server error.",
                     success: false
                 })
             }
-        } catch (err) {
-            console.error(err)
+        } else {
             return res.json({
-                message: "Internal server error.",
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    getCabinReviews = async (req: express.Request, res: express.Response<ServerResponse<Review[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            const { cabinId } = req.params
+            try {
+                const reviews = await ReservationModel.aggregate([{
+                    $match: {
+                        cabin: new mongoose.Types.ObjectId(cabinId),
+                        "review.rating": {
+                            $exists: true,
+                            $ne: null
+                        },
+                        "review.comment": {
+                            $exists: true,
+                            $ne: null
+                        }
+                    }
+                }, {
+                    $lookup: {
+                        from: "users",
+                        localField: "tourist",
+                        foreignField: "_id",
+                        as: "user"
+                    }
+                }, {
+                    $project: {
+                        rating: "$review.rating",
+                        comment: "$review.comment",
+                        touristUsername: {
+                            $arrayElemAt: ["$user.username", 0]
+                        }
+                    }
+                }])
+                return res.json({
+                    payload: reviews,
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
                 success: false
             })
         }

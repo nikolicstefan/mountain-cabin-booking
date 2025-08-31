@@ -1,3 +1,7 @@
+.small-icon {
+  font-size: 0.8rem;
+}
+
 .map-height {
   height: 400px;
 }
@@ -7,6 +11,6 @@
   object-fit: cover;
 }
 
-.small-icon {
-  font-size: 0.8rem;
+.reviews-width {
+  width: 300px;
 }

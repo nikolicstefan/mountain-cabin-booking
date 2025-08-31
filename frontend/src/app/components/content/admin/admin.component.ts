@@ -71,10 +71,6 @@ export class AdminComponent implements OnInit {
     })
   }
 
-  round(value: number) {
-    return Math.round(value)
-  }
-
   isDateBeforeToday(date: Date) {
     return new Date(date) < new Date()
   }

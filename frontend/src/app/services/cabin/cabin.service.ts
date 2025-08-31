@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ServerResponse } from '../../../../../shared/types/server-response';
 import { Cabin } from '../../../../../shared/models/cabin';
+import { Review } from '../../../../../shared/models/reservation';
 
 @Injectable({
   providedIn: 'root'
@@ -33,7 +34,15 @@ export class CabinService {
   }
 
   getCabin(cabinId: string) {
-    return this.http.get<ServerResponse<Cabin>>(`${this.url}/get-cabin/${cabinId}`)
+    return this.http.get<ServerResponse<Cabin>>(`${this.url}/get-cabin/${cabinId}`, {
+      withCredentials: true
+    })
+  }
+
+  getCabinReviews(cabinId: string) {
+    return this.http.get<ServerResponse<Review[]>>(`${this.url}/get-cabin-reviews/${cabinId}`, {
+      withCredentials: true
+    })
   }
 
   addCabin(formData: FormData) {

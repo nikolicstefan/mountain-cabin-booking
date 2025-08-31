@@ -48,7 +48,6 @@ export class UserController {
                 const user = await UserModel.findById(currentUser._id).lean()
                 if (user) {
                     const { password, ...filteredUser } = user
-                    
                     return res.json({
                         payload: filteredUser,
                         success: true
@@ -83,9 +82,7 @@ export class UserController {
                     success: false
                 })
             }
-
             const { userId } = req.params
-
             try {
                 const user = await UserModel.findById(userId).lean()
                 if (user) {
@@ -125,7 +122,6 @@ export class UserController {
                     success: false
                 })
             }
-
             try {
                 const users = await UserModel.find({
                     status: {
@@ -143,7 +139,6 @@ export class UserController {
                 }).sort({
                     username: 1
                 }).lean()
-                
                 return res.json({
                     payload: users,
                     success: true
@@ -172,7 +167,6 @@ export class UserController {
                     success: false
                 })
             }
-
             try {
                 const users = await UserModel.find({
                     status: "pending",
@@ -188,7 +182,6 @@ export class UserController {
                 }).sort({
                     createdAt: 1
                 }).lean()
-
                 return res.json({
                     payload: users,
                     success: true

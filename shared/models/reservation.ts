@@ -1,6 +1,7 @@
 export interface Review {
   rating: number | null
-  comment: string
+  comment: string | null
+  touristUsername?: string | null
 }
 
 export class Reservation {
@@ -19,7 +20,7 @@ export class Reservation {
   notes: string = ""
   review: Review = {
     rating: null,
-    comment: ""
+    comment: null
   }
   rejectionReason: string = ""
   cabinName?: string = ""

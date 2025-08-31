@@ -67,6 +67,29 @@
                 </button>
               </div>
             </li>
+            <!-- Reviews -->
+            <li *ngIf="reviews.length" class="list-group-item">
+              <i class="bi bi-hand-thumbs-up me-2"></i>
+              <i class="bi bi-hand-thumbs-down me-2"></i>Reviews:
+              <div class="d-flex justify-content-center align-items-center gap-2 mt-2">
+                <button title="previous" class="btn btn-outline-primary" (click)="previousReview()">
+                  <i class="bi bi-arrow-left"></i>
+                </button>
+                <div class="card shadow-sm reviews-width">
+                  <div class="card-body" *ngIf="currentReview()">
+                    <p class="card-subtitle mb-2 text-muted h6">{{currentReview()!.touristUsername}}</p>
+                    <p class="mb-1">
+                      <i *ngFor="let star of [1, 2, 3, 4, 5]" class="bi"
+                      [ngClass]="star <= round(currentReview()!.rating!)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
+                    </p>
+                    <p class="card-text">{{currentReview()!.comment}}</p>
+                  </div>
+                </div>
+                <button title="next" class="btn btn-outline-primary" (click)="nextReview()">
+                  <i class="bi bi-arrow-right"></i>
+                </button>
+              </div>
+            </li>
           </ul>
           <ng-container *ngIf="currentUser$ | async as currentUser">
             <div *ngIf="currentUser.type === 'tourist'" class="d-flex justify-content-center mt-2">
