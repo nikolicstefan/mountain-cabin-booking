@@ -26,6 +26,12 @@ export class CabinService {
     })
   }
 
+  getAdminCabins() {
+    return this.http.get<ServerResponse<Cabin[]>>(`${this.url}/get-admin-cabins`, {
+      withCredentials: true
+    })
+  }
+
   getCabin(cabinId: string) {
     return this.http.get<ServerResponse<Cabin>>(`${this.url}/get-cabin/${cabinId}`)
   }
@@ -45,7 +51,13 @@ export class CabinService {
   }
 
   deleteCabin(cabinId: string) {
-    return this.http.get<ServerResponse<Cabin>>(`${this.url}/delete-cabin/${cabinId}`, {
+    return this.http.get<ServerResponse<null>>(`${this.url}/delete-cabin/${cabinId}`, {
+      withCredentials: true
+    })
+  }
+
+  blockCabin(cabinId: string) {
+    return this.http.get<ServerResponse<null>>(`${this.url}/block-cabin/${cabinId}`, {
       withCredentials: true
     })
   }

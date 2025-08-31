@@ -15,6 +15,10 @@ cabinRouter.route("/get-owner-cabins").get(
     (req, res) => new CabinController().getOwnerCabins(req, res)
 )
 
+cabinRouter.route("/get-admin-cabins").get(
+    (req, res) => new CabinController().getAdminCabins(req, res)
+)
+
 cabinRouter.route("/get-cabin/:cabinId").get(
     (req, res) => new CabinController().getCabin(req, res)
 )
@@ -29,6 +33,10 @@ cabinRouter.route("/update-cabin/:cabinId").post(
 
 cabinRouter.route("/delete-cabin/:cabinId").get(
     (req, res) => new CabinController().deleteCabin(req, res)
+)
+
+cabinRouter.route("/block-cabin/:cabinId").get(
+    (req, res) => new CabinController().blockCabin(req, res)
 )
 
 export default cabinRouter

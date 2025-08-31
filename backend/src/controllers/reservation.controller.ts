@@ -261,7 +261,7 @@ export class ReservationController {
                 if (cabin) {
                     if (cabin.status === "blocked" && cabin.blockedUntil && newReservation.startDate <= cabin.blockedUntil) {
                         return res.json({
-                            message: "Cabin is not available for selected dates.",
+                            message: "Cabin is temporarily blocked.",
                             success: false
                         })
                     }

@@ -7,8 +7,9 @@ import authRouter from './routers/auth.router'
 import userRouter from './routers/user.router'
 import cabinRouter from './routers/cabin.router'
 import reservationRouter from './routers/reservation.router'
-import { startArchiveReservationsJob } from './jobs/reservations.jobs'
-import { startRejectExpiredPendingReservationsJob } from './jobs/reservations.jobs'
+import { startUnblockCabinJob } from './jobs/cabin.jobs'
+import { startArchiveReservationJob } from './jobs/reservation.jobs'
+import { startRejectExpiredPendingReservationJob } from './jobs/reservation.jobs'
 
 const app = express()
 
@@ -38,8 +39,9 @@ const connection = mongoose.connection
 connection.once("open", () => {
     console.log("Database connected")
     // start cron jobs
-    startArchiveReservationsJob()
-    startRejectExpiredPendingReservationsJob()
+    startUnblockCabinJob()
+    startArchiveReservationJob()
+    startRejectExpiredPendingReservationJob()
 })
 
 const router = express.Router()

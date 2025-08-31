@@ -1,8 +1,8 @@
 import cron from 'node-cron'
 import ReservationModel from '../models/reservation'
 
-export const startArchiveReservationsJob = () => {
-    cron.schedule("00 00 * * *", async () => {
+export const startArchiveReservationJob = () => {
+    cron.schedule("0 0 * * *", async () => {
         try {
             const result = await ReservationModel.updateMany({
                 endDate: {
@@ -21,8 +21,8 @@ export const startArchiveReservationsJob = () => {
     })
 }
 
-export const startRejectExpiredPendingReservationsJob = () => {
-    cron.schedule("00 00 * * *", async () => {
+export const startRejectExpiredPendingReservationJob = () => {
+    cron.schedule("0 0 * * *", async () => {
         try {
             const result = await ReservationModel.updateMany({
                 startDate: {

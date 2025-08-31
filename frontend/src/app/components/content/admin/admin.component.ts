@@ -59,7 +59,7 @@ export class AdminComponent implements OnInit {
   }
 
   private loadCabins() {
-    this.cabinService.getAllCabins().subscribe({
+    this.cabinService.getAdminCabins().subscribe({
       next: (res) => {
         if (res.success && res.payload) {
           this.cabins = res.payload
@@ -69,6 +69,18 @@ export class AdminComponent implements OnInit {
         console.error(err)
       }
     })
+  }
+
+  round(value: number) {
+    return Math.round(value)
+  }
+
+  isDateBeforeToday(date: Date) {
+    return new Date(date) < new Date()
+  }
+
+  isDateAfterToday(date: Date) {
+    return new Date(date) >= new Date()
   }
 
   showRegisteredUsers() {
@@ -112,6 +124,22 @@ export class AdminComponent implements OnInit {
           alert(res.message)
           this.loadRegisteredUsers()
           this.loadPendingUsers()
+        } else {
+          alert(res.message)
+        }
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
+  }
+
+  blockCabin(cabinId: string) {
+    this.cabinService.blockCabin(cabinId).subscribe({
+      next: (res) => {
+        if (res.success) {
+          alert(res.message)
+          this.loadCabins()
         } else {
           alert(res.message)
         }

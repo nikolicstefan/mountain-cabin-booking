@@ -57,9 +57,9 @@
               <ng-container *ngIf="currentUser$ | async as currentUser">
                 <td *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'">
                   <ng-container *ngIf="cabin.avgRating !== null; else noAvgRating">
-                    {{cabin.avgRating | number:'1.1-1'}}
+                    {{cabin.avgRating | number: "1.1-1"}}
                     <span>
-                      <i *ngFor="let star of [1,2,3,4,5]" class="bi"
+                      <i *ngFor="let star of [1, 2, 3, 4, 5]" class="bi"
                       [ngClass]="star <= round(cabin.avgRating ?? 0)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
                     </span>
                   </ng-container>

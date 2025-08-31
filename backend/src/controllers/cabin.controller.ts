@@ -154,6 +154,96 @@ export class CabinController {
         }
     }
 
+    getAdminCabins = async (req: express.Request, res: express.Response<ServerResponse<Cabin[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "admin") {
+                return res.json({
+                    message: "User is not an admin.",
+                    success: false
+                })
+            }
+
+            try {
+                const cabins = await CabinModel.aggregate([{
+                    $lookup: {
+                        from: "reservations",
+                        localField: "_id",
+                        foreignField: "cabin",
+                        as: "reservations"
+                    }
+                }, {
+                    $addFields: {
+                        reservations: {
+                            $sortArray: {
+                                input: "$reservations",
+                                sortBy: {
+                                    createdAt: -1
+                                }
+                            }
+                        }
+                    }
+                }, {
+                    $addFields: {
+                        lastThreeRatings: {
+                            $slice: [{
+                                $map: {
+                                    input: "$reservations",
+                                    as: "reservation",
+                                    in: "$$reservation.review.rating"
+                                }
+                            }, 3]
+                        }
+                    }
+                }, {
+                    $addFields: {
+                        avgRating: {
+                            $avg: "$lastThreeRatings"
+                        }
+                    }
+                }, {
+                    $lookup: {
+                        from: "users",
+                        localField: "owner",
+                        foreignField: "_id",
+                        as: "ownerUser"
+                    }
+                }, {
+                    $addFields: {
+                        ownerUsername: {
+                            $arrayElemAt: ["$ownerInfo.username", 0]
+                        }
+                    }
+                }, {
+                    $project: {
+                        _id: 1,
+                        status: 1,
+                        name: 1,
+                        location: 1,
+                        blockedUntil: 1,
+                        avgRating: 1,
+                        ownerUsername: 1
+                    }
+                }])
+                return res.json({
+                    payload: cabins,
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
     getCabin = async (req: express.Request, res: express.Response) => {
         const { cabinId } = req.params
         try {
@@ -431,6 +521,51 @@ export class CabinController {
                             success: false
                         })
                     }
+                } else {
+                    return res.json({
+                        message: "Cabin not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    blockCabin = async (req: express.Request, res: express.Response<ServerResponse<null>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "admin") {
+                return res.json({
+                    message: "User is not an admin.",
+                    success: false
+                })
+            }
+
+            const { cabinId } = req.params
+
+            try {
+                const cabin = await CabinModel.findById(cabinId)
+
+                if (cabin) {
+                    cabin.blockedUntil = new Date(Date.now() + 48 * 60 * 60 * 1000)
+                    cabin.status = "blocked"
+
+                    await cabin.save()
+                    return res.json({
+                        message: "Cabin blocked successfully.",
+                        success: true
+                    })
                 } else {
                     return res.json({
                         message: "Cabin not found.",

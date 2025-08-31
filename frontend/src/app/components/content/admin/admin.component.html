@@ -19,10 +19,10 @@
         </thead>
         <tbody>
           <tr *ngFor="let user of (viewMode === 'registeredUsers'? registeredUsers : pendingUsers)">
-            <td>{{ user.username }}</td>
-            <td>{{ user.type }}</td>
-            <td>{{ user.status}}</td>
-            <td>{{ user.createdAt | date: "dd/MM/yyyy HH:mm"}}</td>
+            <td>{{user.username}}</td>
+            <td>{{user.type}}</td>
+            <td>{{user.status}}</td>
+            <td>{{user.createdAt | date: "dd/MM/yyyy HH:mm"}}</td>
             <td class="text-center">
               <button *ngIf="user.status === 'active' || user.status === 'deactivated'"
               class="btn btn-primary btn-sm me-1" (click)="updateUser(user._id!)">
@@ -54,4 +54,60 @@
     <i class="bi bi-house-heart-fill me-2"></i>Cabins
   </button>
 </div>
-
+<!-- Show Cabins -->
+<div *ngIf="viewMode === 'cabins'" class="container my-4">
+  <div class="card shadow-sm">
+    <p class="card-header text-center bg-primary text-white h3">Cabins</p>
+    <div class="card-body p-0">
+      <!-- Table of Cabins -->
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Owner</th>
+            <th>Avg Rating</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cabin of cabins" [ngClass]="{
+            'table-danger': cabin.avgRating !== null && cabin.avgRating !== undefined && cabin.avgRating < 2
+          }">
+            <td>{{cabin.name}}</td>
+            <td>{{cabin.location}}</td>
+            <td>{{cabin.ownerUsername}}</td>
+            <td>
+              <ng-container *ngIf="cabin.avgRating !== null; else noAvgRating">
+                {{cabin.avgRating | number: "1.1-1"}}
+                <span>
+                  <i *ngFor="let star of [1, 2, 3, 4, 5]" class="bi"
+                  [ngClass]="star <= round(cabin.avgRating ?? 0)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
+                </span>
+              </ng-container>
+              <ng-template #noAvgRating></ng-template>
+            </td>
+            <td class="text-center">
+              <button *ngIf="cabin.avgRating && cabin.avgRating < 2 &&
+              (cabin.status === 'available' || !cabin.blockedUntil || isDateBeforeToday(cabin.blockedUntil))"
+              class="btn btn-danger btn-sm me-1" (click)="blockCabin(cabin._id!)">
+                <i class="bi bi-house-slash me-1"></i>Block
+              </button>
+              <p *ngIf="cabin.status === 'blocked' && cabin.blockedUntil && isDateAfterToday(cabin.blockedUntil)">
+                Blocked until
+                <br>
+                {{cabin.blockedUntil | date: "dd/MM/yyyy HH:mm"}}
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary mt-3 w-100" (click)="showPendingUsers()">
+    <i class="bi bi-person-raised-hand me-2"></i>Pending Users
+  </button>
+  <button type="button" class="btn btn-primary mt-3 w-100" (click)="showRegisteredUsers()">
+    <i class="bi bi-people-fill me-2"></i>Registered Users
+  </button>
+</div>
