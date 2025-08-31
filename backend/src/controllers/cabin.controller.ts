@@ -7,6 +7,7 @@ import { mkdir, unlink } from 'fs/promises'
 import CabinModel from '../models/cabin'
 import { Cabin } from '../../../shared/models/cabin'
 import { ServerResponse } from '../../../shared/types/server-response'
+import reservation from '../models/reservation'
 
 const uploadsDir = path.join(process.cwd(), "uploads/cabins")
 
@@ -185,20 +186,36 @@ export class CabinController {
                     }
                 }, {
                     $addFields: {
-                        lastThreeRatings: {
+                        lastThreeRatedReservations: {
                             $slice: [{
-                                $map: {
+                                $filter: {
                                     input: "$reservations",
                                     as: "reservation",
-                                    in: "$$reservation.review.rating"
+                                    cond: {
+                                        $gt: ["$$reservation.review.rating", 0]
+                                    }
                                 }
                             }, 3]
                         }
                     }
                 }, {
                     $addFields: {
-                        avgRating: {
-                            $avg: "$lastThreeRatings"
+                        isPoorlyRated: {
+                            $cond: [{
+                                $eq: [{
+                                    $size: "$lastThreeRatedReservations"
+                                }, 3]
+                            }, {
+                                $reduce: {
+                                    input: "$lastThreeRatedReservations",
+                                    initialValue: true,
+                                    in: {
+                                        $and: ["$$value", {
+                                            $lt: ["$$this.review.rating", 2]
+                                        }]
+                                    }
+                                }
+                            }, false]
                         }
                     }
                 }, {
@@ -211,7 +228,7 @@ export class CabinController {
                 }, {
                     $addFields: {
                         ownerUsername: {
-                            $arrayElemAt: ["$ownerInfo.username", 0]
+                            $arrayElemAt: ["$ownerUser.username", 0]
                         }
                     }
                 }, {
@@ -221,10 +238,11 @@ export class CabinController {
                         name: 1,
                         location: 1,
                         blockedUntil: 1,
-                        avgRating: 1,
+                        isPoorlyRated: 1,
                         ownerUsername: 1
                     }
                 }])
+                
                 return res.json({
                     payload: cabins,
                     success: true

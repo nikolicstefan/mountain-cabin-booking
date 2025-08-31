@@ -66,29 +66,16 @@
             <th>Name</th>
             <th>Location</th>
             <th>Owner</th>
-            <th>Avg Rating</th>
             <th>Action</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let cabin of cabins" [ngClass]="{
-            'table-danger': cabin.avgRating !== null && cabin.avgRating !== undefined && cabin.avgRating < 2
-          }">
+          <tr *ngFor="let cabin of cabins" [ngClass]="{'table-danger': cabin.isPoorlyRated}">
             <td>{{cabin.name}}</td>
             <td>{{cabin.location}}</td>
             <td>{{cabin.ownerUsername}}</td>
-            <td>
-              <ng-container *ngIf="cabin.avgRating !== null; else noAvgRating">
-                {{cabin.avgRating | number: "1.1-1"}}
-                <span>
-                  <i *ngFor="let star of [1, 2, 3, 4, 5]" class="bi"
-                  [ngClass]="star <= round(cabin.avgRating ?? 0)? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
-                </span>
-              </ng-container>
-              <ng-template #noAvgRating></ng-template>
-            </td>
             <td class="text-center">
-              <button *ngIf="cabin.avgRating && cabin.avgRating < 2 &&
+              <button *ngIf="cabin.isPoorlyRated &&
               (cabin.status === 'available' || !cabin.blockedUntil || isDateBeforeToday(cabin.blockedUntil))"
               class="btn btn-danger btn-sm me-1" (click)="blockCabin(cabin._id!)">
                 <i class="bi bi-house-slash me-1"></i>Block

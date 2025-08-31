@@ -30,6 +30,7 @@ export class Cabin {
   images: string[] = []
   blockedUntil: Date | null = null
   avgRating?: number | null = null
+  isPoorlyRated?: boolean = false
   ownerUsername?: string = ""
 
   constructor(data?: Partial<Cabin>) {
