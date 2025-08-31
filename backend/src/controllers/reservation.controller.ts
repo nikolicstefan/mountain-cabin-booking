@@ -551,7 +551,7 @@ export class ReservationController {
                     const cabin = await CabinModel.findById(reservation.cabin)
 
                     if (cabin) {
-                        if (cabin.owner?.toString() !== currentUser._id) {
+                        if (cabin.owner!.toString() !== currentUser._id) {
                             return res.json({
                                 message: "Not owner of this cabin.",
                                 success: false
@@ -643,7 +643,7 @@ export class ReservationController {
                     const cabin = await CabinModel.findById(reservation.cabin)
 
                     if (cabin) {
-                        if (cabin.owner?.toString() !== currentUser._id) {
+                        if (cabin.owner!.toString() !== currentUser._id) {
                             return res.json({
                                 message: "Not owner of this cabin.",
                                 success: false
@@ -665,6 +665,70 @@ export class ReservationController {
                             success: false
                         })
                     }
+                } else {
+                    return res.json({
+                        message: "Reservation not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    cancelReservation = async (req: express.Request, res: express.Response<ServerResponse<null>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "tourist") {
+                return res.json({
+                    message: "User is not an tourist.",
+                    success: false
+                })
+            }
+
+            const { reservationId } = req.params
+
+            try {
+                const reservation = await ReservationModel.findById(reservationId)
+
+                if (reservation) {
+                    if (reservation.tourist!.toString() !== currentUser._id) {
+                        return res.json({
+                            message: "Not valid tourist.",
+                            success: false
+                        })
+                    }
+
+                    const startDate = new Date(reservation.startDate!)
+                    const now = new Date()
+                    const diff = startDate.getTime() - now.getTime()
+                    const oneDay = 1 * 24 * 60 * 60 * 1000
+
+                    if (diff < oneDay) {
+                        return res.json({
+                            message: "Less than 1 day before start date.",
+                            success: false
+                        })
+                    }
+
+                    reservation.status = "rejected"
+                    
+                    await reservation.save()
+
+                    return res.json({
+                        message: "Reservation cancelled successfully.",
+                        success: true
+                    })
                 } else {
                     return res.json({
                         message: "Reservation not found.",

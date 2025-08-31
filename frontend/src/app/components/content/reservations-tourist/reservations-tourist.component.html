@@ -22,7 +22,8 @@
             <td>{{reservation.cabinLocation}}</td>
             <td>{{reservation.status}}</td>
             <td class="text-center">
-              <button class="btn btn-primary btn-sm me-1" (click)="cancelReservation(reservation._id!)">
+              <button *ngIf="canCancelReservation(reservation.startDate) && reservation.status !== 'rejected'"
+              class="btn btn-primary btn-sm me-1" (click)="cancelReservation(reservation._id!)">
                 <i class="bi bi-journal-x me-1"></i>Cancel
               </button>
             </td>

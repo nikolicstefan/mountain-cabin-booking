@@ -66,8 +66,26 @@ export class ReservationsTouristComponent implements OnInit {
     reviewModal?.hide()
   }
 
-  cancelReservation(reservationId: string) {
+  canCancelReservation(startDate: string | Date) {
+    const start = new Date(startDate)
+    const now = new Date()
+    const diff = start.getTime() - now.getTime()
+    const oneDay = 1 * 24 * 60 * 60 * 1000
+    return diff >= oneDay
+  }
 
+  cancelReservation(reservationId: string) {
+    this.reservationService.cancelReservation(reservationId).subscribe({
+      next: (res) => {
+        if (res.success) {
+          alert(res.message)
+          this.loadReservations()
+        }
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
   }
 
   leaveReview(reservationId: string) {
