@@ -1,51 +1,312 @@
 [{
   "_id": {
-    "$oid": "68ad31822d00085658beed31"
+    "$oid": "68b44a6300635d840793a535"
   },
+  "status": "active",
   "type": "admin",
   "username": "admin",
-  "password": "$2b$10$8Xf4ea.O/HcZMuBCR/5qKu8tVKKaOX9pZkub73di47fhiMIS7KV0S",
-  "firstName": "admin",
-  "lastName": "admin",
+  "password": "$2b$10$CC5HgIuPDp1sw6FgLfz2xuJJZnSCBi01O90o9moal8/dz2Va0brCG",
+  "firstName": "Admin",
+  "lastName": "Admin",
   "sex": "m",
-  "address": "admin 1",
-  "phone": "0601234567",
+  "address": "Admin Address",
+  "phone": "+381601234567",
   "email": "admin@gmail.com",
   "image": "IMG-default.png",
-  "creditCard": "4716471647164716",
+  "creditCard": "4539012345678910",
+  "createdAt": {
+    "$date": "2025-08-31T13:13:07.472Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:13:07.472Z"
+  },
   "__v": 0
 },
 {
   "_id": {
-    "$oid": "68ad32072d00085658beed34"
+    "$oid": "68b44b4000635d840793a542"
   },
+  "status": "active",
   "type": "owner",
-  "username": "owner",
-  "password": "$2b$10$p9Jg6qnTPTF2ZNWBIdBoWOJEP5SysWfK9ntdjNc/8RZBUdXW2t.Za",
-  "firstName": "owner",
-  "lastName": "owner",
+  "username": "pera",
+  "password": "$2b$10$gMTBG.Ovc6F9ai/fyNoJqeMq852GhNUm1K2iiXo0f2lNrFsbbdy2u",
+  "firstName": "Pera",
+  "lastName": "Peric",
   "sex": "m",
-  "address": "owner 2",
+  "address": "Kneza Milosa 32, Beograd",
   "phone": "0612345678",
-  "email": "owner@gmail.com",
-  "image": "IMG-default.png",
+  "email": "pera@gmail.com",
+  "image": "IMG-1756650849319.png",
   "creditCard": "5111222233334444",
+  "createdAt": {
+    "$date": "2025-08-31T13:16:48.655Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T14:34:09.339Z"
+  },
   "__v": 0
 },
 {
   "_id": {
-    "$oid": "68ad323a2d00085658beed37"
+    "$oid": "68b44d5400635d840793a549"
   },
-  "type": "tourist",
-  "username": "tourist",
-  "password": "$2b$10$TJbZRfLKopoqZDmpiiUkTOzgZ8iA1LbhHGcfXpTyOruATBevpKf8m",
-  "firstName": "tourist",
-  "lastName": "tourist",
+  "status": "active",
+  "type": "owner",
+  "username": "mika",
+  "password": "$2b$10$isJYxZ9TR5NbrrGEtTsVKOTLKV1jqS2MmT7V67fKg/XE73VvfloSK",
+  "firstName": "Mika",
+  "lastName": "Mikic",
   "sex": "m",
-  "address": "tourist 3",
+  "address": "Andrije Jevremovica 3, Zlatibor",
   "phone": "0623456789",
-  "email": "tourist@gmail.com",
-  "image": "",
+  "email": "mika@gmail.com",
+  "image": "IMG-1756646740754.jpeg",
   "creditCard": "5222333344445555",
+  "createdAt": {
+    "$date": "2025-08-31T13:25:40.904Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:28:59.373Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44d9e00635d840793a54c"
+  },
+  "status": "active",
+  "type": "owner",
+  "username": "zika",
+  "password": "$2b$10$6B1Sv.kr9d5DetYN3ZTE2u06tAe4OUAz8FUCNEqqn6O0.EoPB.6B.",
+  "firstName": "Zika",
+  "lastName": "Zikic",
+  "sex": "m",
+  "address": "Kaludjerske bare, Tara",
+  "phone": "063456789",
+  "email": "zika@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "5333444455556666",
+  "createdAt": {
+    "$date": "2025-08-31T13:26:54.670Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:41:29.805Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44e0500635d840793a550"
+  },
+  "status": "active",
+  "type": "tourist",
+  "username": "laza",
+  "password": "$2b$10$ljhm.vISm/itBwFyEh/IleFYvD88jq7YBweWrh2iDVSLsPHy4xWkG",
+  "firstName": "Laza",
+  "lastName": "Lazic",
+  "sex": "m",
+  "address": "Dimitrija Tucovica 35, Uzice",
+  "phone": "0652299423",
+  "email": "laza@gmail.com",
+  "image": "IMG-1756649805747.jpg",
+  "creditCard": "5235412378563006",
+  "createdAt": {
+    "$date": "2025-08-31T13:28:37.492Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T14:16:45.769Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44e9a00635d840793a562"
+  },
+  "status": "active",
+  "type": "owner",
+  "username": "maja",
+  "password": "$2b$10$x1Aq63mFH8AtyH7nAxX6jOLbevQO7zh2326wl6x5QV65TNpQ9i95K",
+  "firstName": "Maja",
+  "lastName": "Majic",
+  "sex": "f",
+  "address": "Kopaonik",
+  "phone": "+381654581756",
+  "email": "maja@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "4929638745691780",
+  "createdAt": {
+    "$date": "2025-08-31T13:31:06.239Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:41:31.931Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44f1400635d840793a565"
+  },
+  "status": "active",
+  "type": "tourist",
+  "username": "ivana",
+  "password": "$2b$10$Cig5VVFCPtAhUb0l00kTyeDfg10ePh1UGSdxvN3vxgbJJAsrKqSaq",
+  "firstName": "Ivana",
+  "lastName": "Ivanovic",
+  "sex": "f",
+  "address": "Bulevar kralja Aleksandra 100, Beograd",
+  "phone": "+381694651356",
+  "email": "ivana@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "5502347896544713",
+  "createdAt": {
+    "$date": "2025-08-31T13:33:08.780Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:41:34.228Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44f7c00635d840793a571"
+  },
+  "status": "active",
+  "type": "tourist",
+  "username": "stefan",
+  "password": "$2b$10$NpxKkLiOPcAIR5DS6y39u.PXGQu9uerGlp5I.9HpHshaoB4DeDrKK",
+  "firstName": "Stefan",
+  "lastName": "Stefanovic",
+  "sex": "m",
+  "address": "Novi Sad",
+  "phone": "+381641258963",
+  "email": "stefan@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "4485366974123540",
+  "createdAt": {
+    "$date": "2025-08-31T13:34:52.060Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:41:38.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44fa700635d840793a574"
+  },
+  "status": "active",
+  "type": "tourist",
+  "username": "jovana",
+  "password": "$2b$10$/aU8iVGng7M2mh8938KQFuKtQrvgWnrLDNDpFbhoR1lWQ45sM71wi",
+  "firstName": "Jovana",
+  "lastName": "Jovanovic",
+  "sex": "f",
+  "address": "jovana@gmail.com",
+  "phone": "0602583452",
+  "email": "jovana@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "5169325412368742",
+  "createdAt": {
+    "$date": "2025-08-31T13:35:35.230Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:41:40.142Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b44ff400635d840793a57d"
+  },
+  "status": "active",
+  "type": "tourist",
+  "username": "ivan",
+  "password": "$2b$10$Ux/qcNSA0qzLeXBW.8Zvre41N1Yd4aWTsWa./Z/If5RP3FP3TPTdy",
+  "firstName": "Ivan",
+  "lastName": "Ivanovic",
+  "sex": "m",
+  "address": "Uzice",
+  "phone": "0612345678",
+  "email": "ivan@gmail.com",
+  "image": "IMG-1756649805747.jpg",
+  "creditCard": "5111222233334444",
+  "createdAt": {
+    "$date": "2025-08-31T13:36:52.670Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T14:34:38.063Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b450e300635d840793a580"
+  },
+  "status": "deactivated",
+  "type": "owner",
+  "username": "vlasnik",
+  "password": "$2b$10$Mj15VxNa.YvQP5rNB3baLu3BRetaE9BGpQSPP632yE4Z8gSciisUa",
+  "firstName": "Vlasnik",
+  "lastName": "Vlasnikovic",
+  "sex": "m",
+  "address": "Beograd",
+  "phone": "0641287459",
+  "email": "vlasnik@gmail.com",
+  "image": "IMG-1756647650987.jpg",
+  "creditCard": "5344555566667777",
+  "createdAt": {
+    "$date": "2025-08-31T13:40:51.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:41:36.653Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b4517f00635d840793a5a9"
+  },
+  "status": "pending",
+  "type": "tourist",
+  "username": "marko",
+  "password": "$2b$10$G.oIpoRrp7PZ83W6G.dl3erR/Sw/5xUn1LMnae09VKdN532jPUofG",
+  "firstName": "Marko",
+  "lastName": "Markovic",
+  "sex": "m",
+  "address": "Pozeska 30, Beograd",
+  "phone": "0612233344",
+  "email": "marko@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "5555666677778888",
+  "createdAt": {
+    "$date": "2025-08-31T13:43:27.709Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:43:27.709Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b454a0ddf9a8a55400cfcc"
+  },
+  "status": "active",
+  "type": "owner",
+  "username": "jelena",
+  "password": "$2b$10$HT0eBnTLmYCinIJAFobI5O49uyhgyns8e7mZ0sPO6p0sHuAHQAniC",
+  "firstName": "Jelena",
+  "lastName": "Jelenic",
+  "sex": "f",
+  "address": "Novi Sad",
+  "phone": "0602233444",
+  "email": "jelena@gmail.com",
+  "image": "IMG-default.png",
+  "creditCard": "4929326523571135",
+  "createdAt": {
+    "$date": "2025-08-31T13:56:48.363Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-31T13:57:21.732Z"
+  },
   "__v": 0
 }]

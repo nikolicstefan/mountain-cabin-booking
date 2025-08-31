@@ -1,0 +1,164 @@
+[{
+  "_id": {
+    "$oid": "68b4520300635d840793a5b5"
+  },
+  "owner": {
+    "$oid": "68b44b4000635d840793a542"
+  },
+  "status": "available",
+  "name": "Vikendica Zlatibor",
+  "location": "Zlatibor",
+  "services": "TV, internet, klima",
+  "price": {
+    "summer": 50,
+    "winter": 70
+  },
+  "phone": "0612345678",
+  "coordinates": {
+    "latitude": 43.73270402024103,
+    "longitude": 19.70675719678232
+  },
+  "images": [
+    "IMG-1756647939226.jpg",
+    "IMG-1756647939228.jpg",
+    "IMG-1756647939230.jpg"
+  ],
+  "blockedUntil": null,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b4525600635d840793a5bc"
+  },
+  "owner": {
+    "$oid": "68b44b4000635d840793a542"
+  },
+  "status": "",
+  "name": "Vikendica Kopaonik",
+  "location": "Kopaonik",
+  "services": "TV, internet, parking",
+  "price": {
+    "summer": 40,
+    "winter": 75
+  },
+  "phone": "0612345678",
+  "coordinates": {
+    "latitude": 43.31809664385686,
+    "longitude": 20.771745243915166
+  },
+  "images": [
+    "IMG-1756648022689.jpg",
+    "IMG-1756648022690.jpg",
+    "IMG-1756648022692.jpg"
+  ],
+  "blockedUntil": null,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b4529900635d840793a5bf"
+  },
+  "owner": {
+    "$oid": "68b44b4000635d840793a542"
+  },
+  "status": "available",
+  "name": "Vikendica Zaovine",
+  "location": "Zaovine, Tara",
+  "services": "",
+  "price": {
+    "summer": 30,
+    "winter": 60
+  },
+  "phone": "0612345678",
+  "coordinates": {
+    "latitude": 43.88225526829223,
+    "longitude": 19.388648938612807
+  },
+  "images": [
+    "IMG-1756648089037.jpg",
+    "IMG-1756648089039.jpg",
+    "IMG-1756648089042.jpg"
+  ],
+  "blockedUntil": null,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b4535100635d840793a610"
+  },
+  "owner": {
+    "$oid": "68b44e9a00635d840793a562"
+  },
+  "status": "available",
+  "name": "Mala vikendica",
+  "location": "Kopaonik",
+  "services": "",
+  "price": {
+    "summer": 30,
+    "winter": 60
+  },
+  "phone": "",
+  "coordinates": {
+    "latitude": 43.26793915992732,
+    "longitude": 20.847057646993903
+  },
+  "images": [],
+  "blockedUntil": null,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b4539800635d840793a617"
+  },
+  "owner": {
+    "$oid": "68b44e9a00635d840793a562"
+  },
+  "status": "",
+  "name": "Planinska vikendica",
+  "location": "Kopaonik",
+  "services": "",
+  "price": {
+    "summer": 50,
+    "winter": 80
+  },
+  "phone": "",
+  "coordinates": {
+    "latitude": 43.2868528044724,
+    "longitude": 20.82709007587747
+  },
+  "images": [
+    "IMG-1756648393133.jpg",
+    "IMG-1756648393138.jpg",
+    "IMG-1756648393137.jpg"
+  ],
+  "blockedUntil": null,
+  "__v": 1
+},
+{
+  "_id": {
+    "$oid": "68b45559ddf9a8a55400cfe2"
+  },
+  "owner": {
+    "$oid": "68b454a0ddf9a8a55400cfcc"
+  },
+  "status": "available",
+  "name": "Vikendica Fruska Gora",
+  "location": "Fruska gora",
+  "services": "",
+  "price": {
+    "summer": 20,
+    "winter": 40
+  },
+  "phone": "064777555",
+  "coordinates": {
+    "latitude": 45.14725177731137,
+    "longitude": 19.720306420934804
+  },
+  "images": [
+    "IMG-1756648793463.jpg",
+    "IMG-1756648793470.jpg",
+    "IMG-1756648793471.jpg"
+  ],
+  "blockedUntil": null,
+  "__v": 0
+}]

@@ -8,6 +8,7 @@ export class UserController {
     getTotalOwners = async (req: express.Request, res: express.Response<ServerResponse<number>>) => {
         try {
             const total = await UserModel.countDocuments({
+                status: "active",
                 type: "owner"
             })
             return res.json({
@@ -26,6 +27,7 @@ export class UserController {
     getTotalTourists = async (req: express.Request, res: express.Response<ServerResponse<number>>) => {
         try {
             const total = await UserModel.countDocuments({
+                status: "active",
                 type: "tourist"
             })
             return res.json({
