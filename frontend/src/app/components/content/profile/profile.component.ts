@@ -168,7 +168,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
       this.currentUser$.subscribe({
         next: (currentUser) => {
-          if (currentUser && (currentUser.type === "owner" || currentUser.type === "tourist")) {
+          if (this.viewMode === "updateProfile" && currentUser &&
+          (currentUser.type === "owner" || currentUser.type === "tourist")) {
             this.authService.updateUser(formData).subscribe({
               next: (res) => {
                 if (res.success) {
@@ -185,7 +186,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
                 console.error(err)
               }
             })
-          } else if (currentUser && currentUser.type === "admin") {
+          } else if (this.viewMode === "updateProfile" && currentUser && currentUser.type === "admin") {
             this.userService.selectedUserId$.subscribe({
               next: (selectedUserId) => {
                 if (selectedUserId) {
