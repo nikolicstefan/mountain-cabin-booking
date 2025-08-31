@@ -24,6 +24,7 @@ export class Reservation {
   }
   rejectionReason: string = ""
   cabinName?: string = ""
+  cabinLocation?: string = ""
   touristUsername?: string = ""
 
   constructor(data?: Partial<Reservation>) {

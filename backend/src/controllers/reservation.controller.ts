@@ -4,6 +4,7 @@ import mongoose from 'mongoose'
 import ReservationModel from '../models/reservation'
 import CabinModel from '../models/cabin'
 import { ServerResponse } from '../../../shared/types/server-response'
+import { TouristReservations } from '../../../shared/types/tourist-reservations'
 import { Reservation } from '../../../shared/models/reservation'
 import { CalendarReservation } from '../../../shared/types/calendar-reservation'
 
@@ -183,6 +184,90 @@ export class ReservationController {
                 }])
                 return res.json({
                     payload: reservations,
+                    success: true
+                })
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    getTouristReservations = async (req: express.Request, res: express.Response<ServerResponse<TouristReservations>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "tourist") {
+                return res.json({
+                    message: "User is not a tourist.",
+                    success: false
+                })
+            }
+
+            try {
+                const basePipeline = [{
+                    $match: {
+                        tourist: new mongoose.Types.ObjectId(currentUser._id)
+                    }
+                }, {
+                    $lookup: {
+                        from: "cabins",
+                        localField: "cabin",
+                        foreignField: "_id",
+                        as: "cabin"
+                    }
+                }, {
+                    $unwind: "$cabin"
+                }, {
+                    $project: {
+                        _id: 1,
+                        status: 1,
+                        startDate: 1,
+                        endDate: 1,
+                        review: 1,
+                        cabinName: "$cabin.name",
+                        cabinLocation: "$cabin.location"
+                    }
+                }]
+
+                const currentReservations = await ReservationModel.aggregate([
+                    ...basePipeline, {
+                        $match: {
+                            status: {
+                                $in: ["pending", "confirmed", "rejected"]
+                            },
+                            endDate: {
+                                $gt: new Date()
+                            }
+                        }
+                    }, {
+                        $sort: {
+                            startDate: 1
+                        }
+                    }
+                ])
+
+                const archivedReservations = await ReservationModel.aggregate([
+                    ...basePipeline, {
+                        $match: {
+                            status: "archived"
+                        }
+                    }, {
+                        $sort: {
+                            startDate: -1
+                        }
+                    }
+                ])
+
+                return res.json({
+                    payload: { currentReservations, archivedReservations },
                     success: true
                 })
             } catch (err) {

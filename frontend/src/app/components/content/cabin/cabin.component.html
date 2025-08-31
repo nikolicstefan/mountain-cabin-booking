@@ -210,10 +210,10 @@
             <input type="text" id="creditCard" formControlName="creditCard"
             [ngClass]="{'is-invalid': isInvalid('creditCard')}" class="form-control mb-2" required>
           </li>
-          <!-- Notes -->
+          <!-- Additional Requirements -->
           <li class="list-group-item">
             <label for="notes" class="form-label">
-              <i class="bi bi-pencil-square me-2"></i>Notes
+              <i class="bi bi-clipboard2-plus me-2"></i>Additional Requirements
             </label>
             <textarea id="notes" formControlName="notes" [ngClass]="{'is-invalid': isInvalid('notes')}"
             class="form-control mb-2" rows="3" maxlength="500">

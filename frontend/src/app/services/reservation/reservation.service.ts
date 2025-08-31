@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ServerResponse } from '../../../../../shared/types/server-response';
 import { CalendarReservation } from '../../../../../shared/types/calendar-reservation'
+import { TouristReservations } from '../../../../../shared/types/tourist-reservations'
 import { Reservation } from '../../../../../shared/models/reservation';
 
 @Injectable({
@@ -25,6 +26,12 @@ export class ReservationService {
 
   getOwnerCalendarReservations() {
     return this.http.get<ServerResponse<CalendarReservation[]>>(`${this.url}/get-owner-calendar-reservations`, {
+      withCredentials: true
+    })
+  }
+
+  getTouristReservations() {
+    return this.http.get<ServerResponse<TouristReservations>>(`${this.url}/get-tourist-reservations`, {
       withCredentials: true
     })
   }

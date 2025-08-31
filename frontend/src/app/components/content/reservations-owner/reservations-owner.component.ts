@@ -59,8 +59,9 @@ export class ReservationsOwnerComponent implements OnInit {
             start: calendarReservation.start,
             end: calendarReservation.end,
             backgroundColor:
+              calendarReservation.status === "pending"? "yellow" :
               calendarReservation.status === "confirmed"? "green" :
-              calendarReservation.status === "rejected"? "red" : "yellow",
+              calendarReservation.status === "rejected"? "red" : "grey",
             extendedProps: {
               calendarReservation: calendarReservation
             }

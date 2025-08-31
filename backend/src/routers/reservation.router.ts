@@ -15,6 +15,10 @@ reservationRouter.route("/get-owner-calendar-reservations").get(
     (req, res) => new ReservationController().getOwnerCalendarReservations(req, res)
 )
 
+reservationRouter.route("/get-tourist-reservations").get(
+    (req, res) => new ReservationController().getTouristReservations(req, res)
+)
+
 reservationRouter.route("/check-reservation").post(
     ...new ReservationController().checkReservation
 )
