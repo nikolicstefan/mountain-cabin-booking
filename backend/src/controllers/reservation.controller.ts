@@ -259,7 +259,7 @@ export class ReservationController {
                 const cabin = await CabinModel.findById(newReservation.cabin)
 
                 if (cabin) {
-                    if (cabin.isBlocked && cabin.blockedUntil && newReservation.startDate <= cabin.blockedUntil) {
+                    if (cabin.status === "blocked" && cabin.blockedUntil && newReservation.startDate <= cabin.blockedUntil) {
                         return res.json({
                             message: "Cabin is not available for selected dates.",
                             success: false
@@ -457,7 +457,7 @@ export class ReservationController {
                 })
             }
 
-            const reservationId = req.params.reservationId
+            const { reservationId } = req.params
 
             try {
                 const reservation = await ReservationModel.findById(reservationId)
@@ -548,7 +548,7 @@ export class ReservationController {
                 })
             }
 
-            const reservationId = req.params.reservationId
+            const { reservationId } = req.params
             const { rejectionReason } = req.body
 
             try {

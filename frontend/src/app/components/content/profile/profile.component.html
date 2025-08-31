@@ -41,12 +41,19 @@
           <div class="d-flex justify-content-center gap-2 mt-2">
             <!-- Update Profile Button -->
             <button class="btn btn-primary" (click)="updateProfile()">
-              <i class="bi bi-pencil-square me-2"></i>Update Profile
+              <i class="bi bi-person-gear me-2"></i>Update Profile
             </button>
-            <!-- Change Password Button -->
-            <button class="btn btn-primary" (click)="changePassword()">
-              <i class="bi bi-shield-lock me-2"></i>Change Password
-            </button>
+            <ng-container *ngIf="currentUser$ | async as currentUser">
+              <!-- Change Password Button -->
+              <button *ngIf="currentUser.type === 'owner' || currentUser.type === 'tourist'"
+              class="btn btn-primary" (click)="changePassword()">
+                <i class="bi bi-shield-lock me-2"></i>Change Password
+              </button>
+              <button *ngIf="currentUser.type === 'admin'"
+              class="btn btn-primary" (click)="adminPage()">
+                <i class="bi bi-person-workspace me-2"></i>Admin Page
+              </button>
+            </ng-container>
           </div>
         </div>
       </div>

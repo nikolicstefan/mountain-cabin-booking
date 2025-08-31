@@ -19,6 +19,10 @@ authRouter.route("/update-user").post(
     ...new AuthController().updateUser
 )
 
+authRouter.route("/update-selected-user/:userId").post(
+    ...new AuthController().updateSelectedUser
+)
+
 authRouter.route("/change-password").post(
     ...new AuthController().changePassword
 )

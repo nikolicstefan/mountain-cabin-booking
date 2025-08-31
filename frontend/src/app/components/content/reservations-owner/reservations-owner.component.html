@@ -1,3 +1,4 @@
+<!-- Show Pending Reservations -->
 <div *ngIf="viewMode === 'pendingReservations'" class="container my-4">
   <div class="card shadow-sm">
     <p class="card-header text-center bg-primary text-white h3">Pending Reservations</p>
@@ -19,13 +20,13 @@
         </thead>
         <tbody>
           <tr *ngFor="let reservation of reservations">
-            <td>{{ reservation.cabinName }}</td>
-            <td>{{ reservation.touristUsername }}</td>
-            <td>{{ reservation.startDate | date: "dd/MM/yyyy HH:mm" }}</td>
-            <td>{{ reservation.endDate | date: "dd/MM/yyyy HH:mm"}}</td>
-            <td>{{ reservation.adults }}</td>
-            <td>{{ reservation.children }}</td>
-            <td>{{ reservation.totalPrice }} &euro;</td>
+            <td>{{reservation.cabinName}}</td>
+            <td>{{reservation.touristUsername}}</td>
+            <td>{{reservation.startDate | date: "dd/MM/yyyy HH:mm"}}</td>
+            <td>{{reservation.endDate | date: "dd/MM/yyyy HH:mm"}}</td>
+            <td>{{reservation.adults}}</td>
+            <td>{{reservation.children}}</td>
+            <td>{{reservation.totalPrice}} &euro;</td>
             <td class="text-center">
               <a *ngIf="reservation.notes !== ''" href="#" (click)="showNotes(reservation.notes); $event.preventDefault()">
                 Show
@@ -48,6 +49,7 @@
     <i class="bi bi-calendar3 me-2"></i>Reservations Calendar
   </button>
 </div>
+<!-- Show Calendar -->
 <div *ngIf="viewMode === 'calendar'" class="container my-4">
   <div class="card shadow-sm">
     <p class="card-header text-center bg-primary text-white h3">Reservations Calendar</p>

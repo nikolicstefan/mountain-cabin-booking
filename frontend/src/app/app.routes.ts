@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { guestGuard } from './guards/guest/guest.guard';
-import { userGuard } from './guards/user/user.guard';
 import { adminGuard } from './guards/admin/admin.guard';
-import { touristGuard } from './guards/tourist/tourist.guard';
-import { ownerGuard } from './guards/owner/owner.guard';
+import { guestGuard } from './guards/guest/guest.guard';
+import { publicUserGuard } from './guards/public-user/public-user.guard';
+import { regularUserGuard } from './guards/regular-user/regular-user.guard';
+import { userGuard } from './guards/user/user.guard';
 import { HomepageComponent } from './components/homepage/homepage.component';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { LoginComponent } from './components/auth/login/login.component';
@@ -16,21 +16,17 @@ import { ReservationsOwnerComponent } from './components/content/reservations-ow
 
 export const routes: Routes = [
   { path: "", component: HomepageComponent },
-  { path: "cabins", component: CabinsComponent, canActivate: [guestGuard] },
 
-  { path: "auth/register", component: RegisterComponent, canActivate: [guestGuard] },
-  { path: "auth/login", component: LoginComponent, canActivate: [guestGuard] },
-  { path: "admin/login", component: LoginComponent, canActivate: [guestGuard] },
-  { path: "auth/change-password", component: ChangePasswordComponent, canActivate: [userGuard] },
+  { path: "register", component: RegisterComponent, canActivate: [guestGuard] },
+  { path: "login", component: LoginComponent, canActivate: [guestGuard] },
+  { path: "login/admin", component: LoginComponent, canActivate: [guestGuard] },
 
-  { path: "tourist/profile", component: ProfileComponent, canActivate: [touristGuard] },
-  { path: "tourist/cabins", component: CabinsComponent, canActivate: [touristGuard] },
-  { path: "tourist/cabin/:cabin-id", component: CabinComponent, canActivate: [touristGuard] },
+  { path: "change-password", component: ChangePasswordComponent, canActivate: [userGuard] },
+  { path: "profile", component: ProfileComponent, canActivate: [userGuard] },
 
-  { path: "owner/profile", component: ProfileComponent, canActivate: [ownerGuard] },
-  { path: "owner/cabins", component: CabinsComponent, canActivate: [ownerGuard] },
-  { path: "owner/cabin/:cabin-id", component: CabinComponent, canActivate: [ownerGuard] },
-  { path: "owner/reservations", component: ReservationsOwnerComponent, canActivate: [ownerGuard] },
+  { path: "cabins", component: CabinsComponent, canActivate: [publicUserGuard] },
+  { path: "cabin/:cabinId", component: CabinComponent, canActivate: [regularUserGuard] },
+  { path: "reservations", component: ReservationsOwnerComponent, canActivate: [regularUserGuard] },
 
   { path: "admin", component: AdminComponent, canActivate: [adminGuard] },
 

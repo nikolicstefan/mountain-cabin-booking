@@ -155,7 +155,7 @@ export class CabinController {
     }
 
     getCabin = async (req: express.Request, res: express.Response) => {
-        const cabinId = req.params.cabinId
+        const { cabinId } = req.params
         try {
             const cabin = await CabinModel.findById(cabinId).lean()
             if (cabin) {
@@ -268,6 +268,7 @@ export class CabinController {
 
             try {
                 newCabin.owner = currentUser._id
+                newCabin.status = "available"
 
                 if (req.files && req.files.length && newCabin.images[0] === "selected") {
                     newCabin.images.pop()
@@ -311,7 +312,7 @@ export class CabinController {
                 })
             }
 
-            const cabinId = req.params.cabinId
+            const { cabinId } = req.params
             let newCabin: Cabin = { ...req.body.cabin }
             let errors: string[] = []
 
@@ -400,7 +401,8 @@ export class CabinController {
                 })
             }
 
-            const cabinId = req.params.cabinId
+            const { cabinId } = req.params
+
             try {
                 const cabin = await CabinModel.findById(cabinId)
 

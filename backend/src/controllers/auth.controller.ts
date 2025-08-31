@@ -63,7 +63,6 @@ export class AuthController {
                     req.body.multerError = "Internal server error."
                 }
             }
-
             try {
                 req.body.user = JSON.parse(req.body.user)
                 next()
@@ -162,6 +161,7 @@ export class AuthController {
             }
 
             newUser.password = await bcrypt.hash(newUser.password, 10)
+            newUser.status = "pending"
 
             if (newUser.type === "tourist") {
                 if (req.file) {
@@ -199,7 +199,8 @@ export class AuthController {
         try {
             const user = await UserModel.findOne({ username })
 
-            if (user && ((isAdmin && user.type === "admin") || (!isAdmin && user.type !== "admin"))) {
+            if (user && user.status === "active" &&
+                ((isAdmin && user.type === "admin") || (!isAdmin && user.type !== "admin"))) {
                 if (user.password) {
                     let isMatch = await bcrypt.compare(password, user.password)
 
@@ -344,6 +345,85 @@ export class AuthController {
     }
 
     updateUser = [this.multipartFormDataParser,this.updateUserValidators, this.updateUserHandler]
+
+    updateSelectedUserHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "admin") {
+                return res.json({
+                    message: "User is not an admin.",
+                    success: false
+                })
+            }
+
+            const { userId } = req.params
+            let newUser = { ...req.body.user }
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (req.body.multerError && newUser.image === "selected") {
+                errors.push(req.body.multerError)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Registration unsuccessful.",
+                    success: false
+                })
+            }
+
+            try {
+                const user = await UserModel.findById(userId)
+
+                if (user) {
+                    for (const key in newUser) {
+                        if (newUser[key] === "" || newUser[key] === null || newUser[key] === undefined) {
+                            delete newUser[key]
+                        }
+                    }
+
+                    if (req.file && newUser.image === "selected") {
+                        if (user.image && user.image !== defaultImageName) {
+                            await unlink(path.join(uploadsDir, user.image))
+                        }
+                        
+                        newUser.image = req.file.filename
+                    }
+
+                    Object.assign(user, newUser)
+                    await user.save()
+
+                    return res.json({
+                        message: "User update successful.",
+                        success: true
+                    })
+                } else {
+                    return res.json({
+                        message: "User not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    updateSelectedUser = [this.multipartFormDataParser, this.updateUserValidators, this.updateSelectedUserHandler]
 
     changePasswordValidators = [
         body("newPassword").notEmpty().withMessage("New password is required.")

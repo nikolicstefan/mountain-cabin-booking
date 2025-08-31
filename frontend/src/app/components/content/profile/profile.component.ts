@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Observable } from 'rxjs';
 import { AuthService } from '../../../services/auth/auth.service';
 import { UserService } from '../../../services/user/user.service';
 import { User } from '../../../../../../shared/models/user';
 import { validatorPhoneNumberRS } from '../../../validators/phone-number-rs.validator';
 import { utilIsInvalid, utilSelectSingleImage } from '../../../utils/auth.utils';
 import { SelectedFile } from '../../../../../../shared/types/selected-file';
+import { CurrentUser } from '../../../../../../shared/types/current-user';
 
 @Component({
   selector: 'app-profile',
@@ -16,7 +18,10 @@ import { SelectedFile } from '../../../../../../shared/types/selected-file';
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
+
+  currentUser$: Observable<CurrentUser | null> = new Observable<CurrentUser | null>()
+  selectedUserId$: Observable<string | null> = new Observable<string | null>()
 
   viewMode: "showProfile" | "updateProfile" = "showProfile"
   user: User = new User()
@@ -29,20 +34,67 @@ export class ProfileComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private userService: UserService,
+    private route: ActivatedRoute,
     private router: Router,
     private formBuilder: FormBuilder
   ) { }
 
   ngOnInit(): void {
-    this.loadUser()
+    this.currentUser$ = this.authService.currentUser$
+    this.selectedUserId$ = this.userService.selectedUserId$
+
+    this.authService.isCurrentUserLoaded$.subscribe({
+      next: (isCurrentUserLoaded) => {
+        if (isCurrentUserLoaded) {
+          this.loadUser()
+        }
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
+  }
+
+  ngOnDestroy(): void {
+    this.userService.clearSelectedUserId()
   }
 
   private loadUser() {
-    this.userService.getUser().subscribe({
-      next: (res) => {
-        if (res.success && res.payload) {
-          this.user = res.payload
-          this.resetUpdateProfileForm()
+    this.currentUser$.subscribe({
+      next: (currentUser) => {
+        if (currentUser && (currentUser.type === "owner" || currentUser.type === "tourist")) {
+          this.userService.getUser().subscribe({
+            next: (res) => {
+              if (res.success && res.payload) {
+                this.user = res.payload
+                this.resetUpdateProfileForm()
+              }
+            },
+            error: (err) => {
+              console.error(err)
+            }
+          })
+        } else if (currentUser && currentUser.type === "admin") {
+          this.userService.selectedUserId$.subscribe({
+            next: (selectedUserId) => {
+              if (selectedUserId) {
+                this.userService.getSelectedUser(selectedUserId).subscribe({
+                  next: (res) => {
+                    if (res.success && res.payload) {
+                      this.user = res.payload
+                      this.resetUpdateProfileForm()
+                    }
+                  },
+                  error: (err) => {
+                    console.error(err)
+                  }
+                })
+              }
+            },
+            error: (err) => {
+              console.error(err)
+            }
+          })
         }
       },
       error: (err) => {
@@ -79,10 +131,6 @@ export class ProfileComponent implements OnInit {
     utilSelectSingleImage(event, this.selectedImage)
   }
 
-  changePassword() {
-    this.router.navigate(["auth/change-password"])
-  }
-
   showProfile() {
     this.loadUser()
     // this.resetUpdateProfileForm() // called inside this.loadUser()
@@ -92,6 +140,15 @@ export class ProfileComponent implements OnInit {
   updateProfile() {
     this.resetUpdateProfileForm()
     this.viewMode = "updateProfile"
+  }
+
+  changePassword() {
+    this.router.navigate(["change-password"])
+  }
+
+  adminPage() {
+    this.userService.clearSelectedUserId()
+    this.router.navigate(["admin"])
   }
 
   updateUser() {
@@ -109,16 +166,51 @@ export class ProfileComponent implements OnInit {
         formData.append("image", this.selectedImage.file, this.selectedImage.file.name)
       }
 
-      this.authService.updateUser(formData).subscribe({
-        next: (res) => {
-          if (res.success) {
-            alert(res.message)
-            this.showProfile()
-          } else if (res.payload) {
-            let errors = [res.message, ...res.payload].join('\n')
-            alert(errors)
-          } else {
-            alert(res.message)
+      this.currentUser$.subscribe({
+        next: (currentUser) => {
+          if (currentUser && (currentUser.type === "owner" || currentUser.type === "tourist")) {
+            this.authService.updateUser(formData).subscribe({
+              next: (res) => {
+                if (res.success) {
+                  alert(res.message)
+                  this.showProfile()
+                } else if (res.payload) {
+                  let errors = [res.message, ...res.payload].join('\n')
+                  alert(errors)
+                } else {
+                  alert(res.message)
+                }
+              },
+              error: (err) => {
+                console.error(err)
+              }
+            })
+          } else if (currentUser && currentUser.type === "admin") {
+            this.userService.selectedUserId$.subscribe({
+              next: (selectedUserId) => {
+                if (selectedUserId) {
+                  this.authService.updateSelectedUser(selectedUserId, formData).subscribe({
+                    next: (res) => {
+                      if (res.success) {
+                        alert(res.message)
+                        this.showProfile()
+                      } else if (res.payload) {
+                        let errors = [res.message, ...res.payload].join('\n')
+                        alert(errors)
+                      } else {
+                        alert(res.message)
+                      }
+                    },
+                    error: (err) => {
+                      console.error(err)
+                    }
+                  })
+                }
+              },
+              error: (err) => {
+                console.error(err)
+              }
+            })
           }
         },
         error: (err) => {

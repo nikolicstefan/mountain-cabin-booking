@@ -33,7 +33,7 @@ export class LoginComponent implements OnInit {
   }
 
   private checkUrl() {
-    if (this.router.url === "/admin/login") {
+    if (this.router.url === "/login/admin") {
       this.isAdmin = true
     } else {
       this.isAdmin = false
@@ -61,10 +61,9 @@ export class LoginComponent implements OnInit {
           if (res.success && currentUser) {
             if (currentUser.type === "admin" && this.isAdmin === true) {
               this.router.navigate(["admin"])
-            } else if (currentUser.type === "owner" && this.isAdmin === false) {
-              this.router.navigate(["owner/profile"])
-            } else if (currentUser.type === "tourist" && this.isAdmin === false) {
-              this.router.navigate(["tourist/profile"])
+            } else if (this.isAdmin === false &&
+              (currentUser.type === "owner" || currentUser.type === "tourist")) {
+              this.router.navigate(["profile"])
             } else {
               alert(res.message)
             }

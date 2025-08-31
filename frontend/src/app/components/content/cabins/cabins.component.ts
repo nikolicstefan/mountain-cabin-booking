@@ -71,9 +71,14 @@ export class CabinsComponent implements OnInit {
   ngOnInit(): void {
     this.currentUser$ = this.authService.currentUser$
 
-    this.authService.isCurrentUserLoaded$.subscribe((isCurrentUserLoaded) => {
-      if (isCurrentUserLoaded) {
-        this.loadCabins()
+    this.authService.isCurrentUserLoaded$.subscribe({
+      next: (isCurrentUserLoaded) => {
+        if (isCurrentUserLoaded) {
+          this.loadCabins()
+        }
+      },
+      error: (err) => {
+        console.error(err)
       }
     })
 
@@ -82,31 +87,36 @@ export class CabinsComponent implements OnInit {
   }
 
   private loadCabins() {
-    this.currentUser$.subscribe((currentUser) => {
-      if (!currentUser || currentUser.type === "tourist") {
-        this.cabinService.getAllCabins().subscribe({
-          next: (res) => {
-            if (res.success && res.payload) {
-              this.allCabins = res.payload
-              this.cabins = [...this.allCabins]
+    this.currentUser$.subscribe({
+      next: (currentUser) => {
+        if (!currentUser || currentUser.type === "tourist") {
+          this.cabinService.getAllCabins().subscribe({
+            next: (res) => {
+              if (res.success && res.payload) {
+                this.allCabins = res.payload
+                this.cabins = [...this.allCabins]
+              }
+            },
+            error: (err) => {
+              console.error(err)
             }
-          },
-          error: (err) => {
-            console.error(err)
-          }
-        })
-      } else if (currentUser.type === "owner") {
-        this.cabinService.getOwnerCabins().subscribe({
-          next: (res) => {
-            if (res.success && res.payload) {
-              this.allCabins = res.payload
-              this.cabins = [...this.allCabins]
+          })
+        } else if (currentUser.type === "owner") {
+          this.cabinService.getOwnerCabins().subscribe({
+            next: (res) => {
+              if (res.success && res.payload) {
+                this.allCabins = res.payload
+                this.cabins = [...this.allCabins]
+              }
+            },
+            error: (err) => {
+              console.error(err)
             }
-          },
-          error: (err) => {
-            console.error(err)
-          }
-        })
+          })
+        }
+      },
+      error: (err) => {
+        console.error(err)
       }
     })
   }

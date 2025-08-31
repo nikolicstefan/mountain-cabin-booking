@@ -41,10 +41,8 @@
             <tr *ngFor="let cabin of cabins">
               <td>
                 <ng-container *ngIf="currentUser$ | async as currentUser; else guestName">
-                  <a *ngIf="currentUser.type === 'tourist'" [routerLink]="['/tourist/cabin', cabin._id]">
-                    {{cabin.name}}
-                  </a>
-                  <a *ngIf="currentUser.type === 'owner'" [routerLink]="['/owner/cabin', cabin._id]">
+                  <a *ngIf="currentUser.type === 'tourist' || currentUser.type === 'owner'"
+                  [routerLink]="['/cabin', cabin._id]">
                     {{cabin.name}}
                   </a>
                   <span *ngIf="currentUser.type !== 'tourist' && currentUser.type !== 'owner'">

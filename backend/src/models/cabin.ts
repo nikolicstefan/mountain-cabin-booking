@@ -4,6 +4,7 @@ const Schema = mongoose.Schema
 
 let Cabin = new Schema({
     owner: { type: mongoose.Schema.Types.ObjectId, ref: "UserModel" },
+    status: { type: String }, // ["available", "blocked"]
     name: { type: String },
     location: { type: String },
     services: { type: String },
@@ -17,7 +18,6 @@ let Cabin = new Schema({
         longitude: { type: Number }
     },
     images: [{ type: String }],
-    isBlocked: { type: Boolean },
     blockedUntil: { type: Date }
 })
 

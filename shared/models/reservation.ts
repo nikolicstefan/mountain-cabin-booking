@@ -5,11 +5,11 @@ export interface Review {
 
 export class Reservation {
 
-  _id?: string = ""
+  _id?: string = "" // mongoose.Types.ObjectId as string
   cabin: string = "" // mongoose.Types.ObjectId as string
   tourist: string = "" // mongoose.Types.ObjectId as string
-  status: string = ""
-  createdAt: Date = new Date()
+  status: string = "" // "pending" | "confirmed" | "rejected" | "archived"
+  createdAt?: Date = new Date()
   startDate: Date = new Date()
   endDate: Date = new Date()
   adults: number = 0

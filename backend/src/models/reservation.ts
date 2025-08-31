@@ -5,7 +5,7 @@ const Schema = mongoose.Schema
 let Reservation = new Schema({
     cabin: { type: mongoose.Schema.Types.ObjectId, ref: "CabinModel" },
     tourist: { type: mongoose.Schema.Types.ObjectId, ref: "UserModel" },
-    status: { type: String },
+    status: { type: String }, // ["pending", "confirmed", "rejected", "archived"]
     startDate: { type: Date },
     endDate: { type: Date },
     adults: { type: Number },

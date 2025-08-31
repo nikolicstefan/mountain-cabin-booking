@@ -67,7 +67,7 @@ export class ChangePasswordComponent implements OnInit {
         next: (res) => {
           if (res.success) {
             alert(res.message)
-            this.router.navigate(["auth/login"])
+            this.router.navigate(["login"])
             return
           } else if (res.payload) {
             let errors = [res.message, ...res.payload].join('\n')

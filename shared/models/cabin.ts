@@ -12,8 +12,9 @@ export interface Coordinates {
 
 export class Cabin {
 
-  _id?: string = ""
+  _id?: string = "" // mongoose.Types.ObjectId as string
   owner?: string = "" // mongoose.Types.ObjectId as string
+  status: string = "" // "available" | "blocked"
   name: string = ""
   location: string = ""
   services: string = ""
@@ -27,7 +28,6 @@ export class Cabin {
     longitude: null
   }
   images: string[] = []
-  isBlocked: boolean = false
   blockedUntil: Date | null = null
   avgRating?: number | null = null
 

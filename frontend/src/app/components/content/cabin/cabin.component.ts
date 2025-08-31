@@ -65,7 +65,7 @@ export class CabinComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.cabinId = this.route.snapshot.paramMap.get('cabin-id')
+    this.cabinId = this.route.snapshot.paramMap.get("cabinId")
     this.currentUser$ = this.authService.currentUser$
     this.loadUser()
     this.loadCabin()

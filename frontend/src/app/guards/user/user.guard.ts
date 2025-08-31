@@ -17,7 +17,7 @@ export const userGuard: CanActivateFn = (route, state) => {
       if (currentUser) {
         return true
       } else {
-        router.navigate(["auth/login"])
+        router.navigate(["login"])
         return false
       }
     })

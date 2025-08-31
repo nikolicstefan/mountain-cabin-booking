@@ -19,24 +19,6 @@ export class AuthService {
 
   constructor(private http: HttpClient) { }
 
-  register(formData: FormData) {
-    const payload = formData
-    return this.http.post<ServerResponse<string[]>>(`${this.url}/register`, payload)
-  }
-
-  login(username: string, password: string, isAdmin: boolean) {
-    const payload = { username, password, isAdmin }
-    return this.http.post<ServerResponse<CurrentUser>>(`${this.url}/login`, payload, {
-      withCredentials: true
-    }).pipe(tap((res) => {
-      if (res.success && res.payload) {
-        this.currentUserSubject.next(res.payload)
-      } else {
-        this.currentUserSubject.next(null)
-      }
-    }))
-  }
-
   loadCurrentUser() {
     return this.http.get<ServerResponse<CurrentUser>>(`${this.url}/load-current-user`, {
       withCredentials: true
@@ -55,9 +37,35 @@ export class AuthService {
     })
   }
 
+
+  register(formData: FormData) {
+    const payload = formData
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/register`, payload)
+  }
+
+  login(username: string, password: string, isAdmin: boolean) {
+    const payload = { username, password, isAdmin }
+    return this.http.post<ServerResponse<CurrentUser>>(`${this.url}/login`, payload, {
+      withCredentials: true
+    }).pipe(tap((res) => {
+      if (res.success && res.payload) {
+        this.currentUserSubject.next(res.payload)
+      } else {
+        this.currentUserSubject.next(null)
+      }
+    }))
+  }
+
   updateUser(formData: FormData) {
     const payload = formData
     return this.http.post<ServerResponse<string[]>>(`${this.url}/update-user`, payload, {
+      withCredentials: true
+    })
+  }
+
+  updateSelectedUser(userId: string, formData: FormData) {
+    const payload = formData
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/update-selected-user/${userId}`, payload, {
       withCredentials: true
     })
   }

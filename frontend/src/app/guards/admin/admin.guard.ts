@@ -14,10 +14,15 @@ export const adminGuard: CanActivateFn = (route, state) => {
     filter(([currentUser, isCurrentUserLoaded]) => isCurrentUserLoaded),
     take(1),
     map(([currentUser, isCurrentUserLoaded]) => {
-      if (currentUser && currentUser.type === "admin") {
-        return true
+      if (currentUser) {
+        if (currentUser.type === "admin") {
+          return true
+        } else {
+          router.navigate([""])
+          return false
+        }
       } else {
-        router.navigate(["auth/login"])
+        router.navigate(["login"])
         return false
       }
     })

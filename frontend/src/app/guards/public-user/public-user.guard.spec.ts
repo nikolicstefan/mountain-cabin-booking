@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { CanActivateFn } from '@angular/router';
 
-import { touristGuard } from './tourist.guard';
+import { publicUserGuard } from './public-user.guard';
 
-describe('touristGuard', () => {
+describe('publicUserGuard', () => {
   const executeGuard: CanActivateFn = (...guardParameters) => 
-      TestBed.runInInjectionContext(() => touristGuard(...guardParameters));
+      TestBed.runInInjectionContext(() => publicUserGuard(...guardParameters));
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
