@@ -63,4 +63,11 @@ export class ReservationService {
     })
   }
 
+  addReview(reservationId: string, rating: number, comment: string) {
+    const payload = { rating, comment }
+    return this.http.post<ServerResponse<string[]>>(`${this.url}/add-review/${reservationId}`, payload, {
+      withCredentials: true
+    })
+  }
+
 }

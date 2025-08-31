@@ -35,4 +35,8 @@ reservationRouter.route("/reject-pending-reservation/:reservationId").post(
     (req, res) => new ReservationController().rejectPendingReservation(req, res)
 )
 
+reservationRouter.route("/add-review/:reservationId").post(
+    ...new ReservationController().addReview
+)
+
 export default reservationRouter

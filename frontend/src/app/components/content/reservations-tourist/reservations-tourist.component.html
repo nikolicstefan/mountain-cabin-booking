@@ -1,5 +1,4 @@
-<!-- Show Reservations -->
-<div *ngIf="viewMode === 'showReservations'" class="container my-4">
+<div class="container my-4">
   <div class="card shadow-sm">
     <p class="card-header text-center bg-primary text-white h3">Current Reservations</p>
     <div class="card-body p-0">
@@ -50,13 +49,16 @@
           <tr *ngFor="let reservation of archivedReservations">
             <td>{{reservation.startDate | date: "dd/MM/yyyy HH:mm"}}</td>
             <td>{{reservation.cabinName}}</td>
-            <td>{{reservation.review.rating}}</td>
+            <td>
+              <i *ngFor="let star of [1, 2, 3, 4, 5]" class="bi"
+              [ngClass]="star <= reservation.review.rating!? 'bi-star-fill text-warning' : 'bi-star text-secondary'"></i>
+            </td>
             <td>{{reservation.review.comment}}</td>
             <td class="text-center">
               <button *ngIf="!reservation.review.rating && !reservation.review.comment"
               class="btn btn-primary btn-sm me-1" (click)="leaveReview(reservation._id!)">
                 <i class="bi bi-hand-thumbs-up me-1"></i>
-                <i class="bi bi-hand-thumbs-down me-1"></i>Leave Review
+                <i class="bi bi-hand-thumbs-down me-1"></i>Leave a Review
               </button>
             </td>
           </tr>
@@ -65,3 +67,42 @@
     </div>
   </div>
 </div>
+<!-- Add Review Modal -->
+<form [formGroup]="addReviewForm" (ngSubmit)="addReview()">
+  <div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <p class="modal-title h5">Leave a Review</p>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="bi bi-stars me-2"></i>Rating
+            </label>
+            <div class="star-rating">
+              <ng-container *ngFor="let star of [1, 2, 3, 4, 5]">
+                <i class="bi" (mouseenter)="hoverRating = star" (mouseleave)="hoverRating = 0" (click)="setRating(star)"
+                  [ngClass]="{
+                    'bi-star-fill text-warning': star <= currentRating(),
+                    'bi-star text-secondary': star > currentRating()
+                  }"></i>
+              </ng-container>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">
+              <i class="bi bi-card-text me-2"></i>Comment
+            </label>
+            <textarea class="form-control" formControlName="comment" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

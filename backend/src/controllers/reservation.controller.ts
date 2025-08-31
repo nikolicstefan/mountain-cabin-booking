@@ -686,4 +686,91 @@ export class ReservationController {
         }
     }
 
+    addReviewValidators = [
+        body("rating").notEmpty().withMessage("Rating is required.")
+        .isInt({
+            min: 1,
+            max: 5
+        }).withMessage("Rating must be between 1 and 5."),
+
+        body("comment").optional()
+        .isString().withMessage("Comment must be a string.")
+    ]
+
+    addReviewHandler = async (req: express.Request, res: express.Response<ServerResponse<string[]>>) => {
+        const currentUser = req.session.user
+        if (currentUser) {
+            if (currentUser.type !== "tourist") {
+                return res.json({
+                    message: "User is not a tourist.",
+                    success: false
+                })
+            }
+
+            const { reservationId } = req.params
+            const { rating, comment } = req.body
+            let errors: string[] = []
+
+            const validationErrors = validationResult(req)
+            if (!validationErrors.isEmpty()) {
+                errors = validationErrors.array().map(error => error.msg)
+            }
+
+            if (errors.length > 0) {
+                return res.json({
+                    payload: errors,
+                    message: "Adding new reservation unsuccessful.",
+                    success: false
+                })
+            }
+
+            try {
+                const reservation = await ReservationModel.findById(reservationId)
+
+                if (reservation) {
+                    if (reservation.status !== "archived") {
+                        return res.json({
+                            message: "Can only review finished reservations.",
+                            success: false
+                        })
+                    }
+
+                    if (reservation.review && (reservation.review.rating || reservation.review.comment)) {
+                        return res.json({
+                            message: "Review already added.",
+                            success: false
+                        })
+                    }
+
+                    reservation.review = { rating, comment }
+
+                    await reservation.save()
+
+                    return res.json({
+                        message: "Review added successfully.",
+                        success: true
+                    })
+                } else {
+                    return res.json({
+                        message: "Reservation not found.",
+                        success: false
+                    })
+                }
+            } catch (err) {
+                console.error(err)
+                return res.json({
+                    message: "Internal server error.",
+                    success: false
+                })
+            }
+        } else {
+            return res.json({
+                message: "Not logged in.",
+                success: false
+            })
+        }
+    }
+
+    addReview = [this.addReviewValidators, this.addReviewHandler]
+
 }
