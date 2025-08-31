@@ -26,7 +26,7 @@ export class ReservationsOwnerComponent implements OnInit {
     }
   }
 
-  viewMode: "pendingReservations" | "calendar" = "pendingReservations"
+  viewMode: "showPendingReservations" | "showCalendar" = "showPendingReservations"
   reservations: Reservation[] = []
 
   constructor(private reservationService: ReservationService) { }
@@ -105,11 +105,11 @@ export class ReservationsOwnerComponent implements OnInit {
   }
 
   showPendingReservations() {
-    this.viewMode = "pendingReservations"
+    this.viewMode = "showPendingReservations"
   }
 
   showCalendar() {
-    this.viewMode = "calendar"
+    this.viewMode = "showCalendar"
   }
 
   confirmReservation(reservationId: string) {

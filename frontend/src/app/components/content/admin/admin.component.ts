@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
 })
 export class AdminComponent implements OnInit {
 
-  viewMode: "registeredUsers" | "pendingUsers" | "cabins" = "registeredUsers"
+  viewMode: "showRegisteredUsers" | "showPendingUsers" | "showCabins" = "showRegisteredUsers"
   registeredUsers: User[] = []
   pendingUsers: User[] = []
   cabins: Cabin[] = []
@@ -84,15 +84,15 @@ export class AdminComponent implements OnInit {
   }
 
   showRegisteredUsers() {
-    this.viewMode = "registeredUsers"
+    this.viewMode = "showRegisteredUsers"
   }
 
   showPendingUsers() {
-    this.viewMode = "pendingUsers"
+    this.viewMode = "showPendingUsers"
   }
 
   showCabins() {
-    this.viewMode = "cabins"
+    this.viewMode = "showCabins"
   }
 
   updateUser(userId: string) {

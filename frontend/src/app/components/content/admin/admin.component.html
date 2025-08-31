@@ -1,9 +1,9 @@
 <!-- Show Registered Users / Show Pending Users -->
-<div *ngIf="viewMode === 'registeredUsers' || viewMode === 'pendingUsers'" class="container my-4">
+<div *ngIf="viewMode === 'showRegisteredUsers' || viewMode === 'showPendingUsers'" class="container my-4">
   <div class="card shadow-sm">
-    <p *ngIf="viewMode === 'registeredUsers'"
+    <p *ngIf="viewMode === 'showRegisteredUsers'"
     class="card-header text-center bg-primary text-white h3">Registered Users</p>
-    <p *ngIf="viewMode === 'pendingUsers'"
+    <p *ngIf="viewMode === 'showPendingUsers'"
     class="card-header text-center bg-primary text-white h3">Pending Users</p>
     <div class="card-body p-0">
       <!-- Table of Registered Users -->
@@ -18,7 +18,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let user of (viewMode === 'registeredUsers'? registeredUsers : pendingUsers)">
+          <tr *ngFor="let user of (viewMode === 'showRegisteredUsers'? registeredUsers : pendingUsers)">
             <td>{{user.username}}</td>
             <td>{{user.type}}</td>
             <td>{{user.status}}</td>
@@ -42,11 +42,11 @@
       </table>
     </div>
   </div>
-  <button *ngIf="viewMode === 'registeredUsers'" type="button"
+  <button *ngIf="viewMode === 'showRegisteredUsers'" type="button"
   class="btn btn-primary mt-3 w-100" (click)="showPendingUsers()">
     <i class="bi bi-person-raised-hand me-2"></i>Pending Users
   </button>
-  <button *ngIf="viewMode === 'pendingUsers'" type="button"
+  <button *ngIf="viewMode === 'showPendingUsers'" type="button"
   class="btn btn-primary mt-3 w-100" (click)="showRegisteredUsers()">
     <i class="bi bi-people-fill me-2"></i>Registered Users
   </button>
@@ -55,7 +55,7 @@
   </button>
 </div>
 <!-- Show Cabins -->
-<div *ngIf="viewMode === 'cabins'" class="container my-4">
+<div *ngIf="viewMode === 'showCabins'" class="container my-4">
   <div class="card shadow-sm">
     <p class="card-header text-center bg-primary text-white h3">Cabins</p>
     <div class="card-body p-0">
